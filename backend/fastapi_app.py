@@ -167,7 +167,7 @@ def api_health() -> dict[str, Any]:
 
 
 @app.get("/api/config")
-def api_config() -> dict[str, Any]:
+def api_config(request: Request) -> dict[str, Any]:
     quick_buttons = [
         {"id": e["id"], "icon": e["icon"], "labels": e["quick_label"]}
         for e in core.KB["entries"]
@@ -175,6 +175,13 @@ def api_config() -> dict[str, Any]:
     ]
     port = int(os.environ.get("PORT", "8000"))
     lan_ips = core._get_all_lan_ips()
+    req_proto = request.headers.get("x-forwarded-proto", request.url.scheme or "http").split(",")[0].strip()
+    req_host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
+    public_url = core.STATE["public_url"]
+    tunnel_status = core.STATE["tunnel_status"]
+    if not public_url and (os.environ.get("VERCEL") == "1" or req_proto == "https") and req_host:
+        public_url = f"https://{req_host}".rstrip("/")
+        tunnel_status = "connected"
     return {
         "metadata": core.KB["metadata"],
         "languages": core.KB["languages"],
@@ -185,8 +192,8 @@ def api_config() -> dict[str, Any]:
         "lan_urls": [f"http://{ip}:{port}" for ip in lan_ips],
         "offline_mode": os.environ.get("YATRA_OFFLINE_MODE") == "1",
         "rag": core.get_rag_stats(core.RAG_INDEX),
-        "public_url": core.STATE["public_url"],
-        "tunnel_status": core.STATE["tunnel_status"],
+        "public_url": public_url,
+        "tunnel_status": tunnel_status,
         "framework": "FastAPI",
         "storage": get_storage_config(),
         "speech": get_speech_capabilities(),
@@ -199,12 +206,16 @@ def api_config() -> dict[str, Any]:
 @app.get("/api/qr")
 def api_qr(request: Request, loc: str = "ghat_gate_2", base: str | None = None) -> Response:
     port = int(os.environ.get("PORT", "8000"))
-    host_hdr = request.headers.get("host", f"localhost:{port}")
-    default_base = (
-        core.STATE["public_url"]
-        if core.STATE["public_url"]
-        else (f"http://{core._get_lan_ip()}:{port}" if host_hdr.startswith(("localhost", "127.0.0.1")) else f"http://{host_hdr}")
-    )
+    host_hdr = (request.headers.get("x-forwarded-host") or request.headers.get("host") or f"localhost:{port}").split(",")[0].strip()
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme or "http").split(",")[0].strip()
+    if core.STATE["public_url"]:
+        default_base = core.STATE["public_url"]
+    elif os.environ.get("VERCEL") == "1" or proto == "https":
+        default_base = f"https://{host_hdr}"
+    elif host_hdr.startswith(("localhost", "127.0.0.1")):
+        default_base = f"http://{core._get_lan_ip()}:{port}"
+    else:
+        default_base = f"http://{host_hdr}"
     chosen_base = (base or default_base).rstrip("/")
     target = f"{chosen_base}/?loc={urllib.parse.quote(loc)}"
     svg = generate_qr_svg(target, scale=8, border=4).encode("utf-8")

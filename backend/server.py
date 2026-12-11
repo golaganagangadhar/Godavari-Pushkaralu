@@ -138,7 +138,7 @@ STATE: dict[str, Any] = {
     },
 }
 
-STATE_PATH = ROOT_DIR / "data" / "runtime_state.json"
+STATE_PATH = Path("/tmp/runtime_state.json") if os.environ.get("VERCEL") == "1" else (ROOT_DIR / "data" / "runtime_state.json")
 _STATE_LOCK = threading.Lock()
 _PERSIST_KEYS = ("ghat_gate_2_open", "ghats", "live_updates", "tickets", "analytics")
 
@@ -249,8 +249,8 @@ def _verify_tunnel_url(url: str, initial_wait: float = 0.0) -> bool:
 
 def _start_public_tunnel(port: int) -> None:
     """Start a public HTTPS tunnel (Cloudflare Quick Tunnel preferred, SSH fallback)."""
-    if os.environ.get("YATRA_NO_TUNNEL") == "1":
-        STATE["tunnel_status"] = "disabled"
+    if os.environ.get("YATRA_NO_TUNNEL") == "1" or os.environ.get("VERCEL") == "1":
+        STATE["tunnel_status"] = "cloud_https" if os.environ.get("VERCEL") == "1" else "disabled"
         return
 
     STATE["tunnel_stop"] = False

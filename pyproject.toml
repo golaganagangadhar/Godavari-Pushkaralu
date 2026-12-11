@@ -1,0 +1,15 @@
+[project]
+name = "yatravaani-godavari-pushkaralu"
+version = "2.0.0"
+description = "YatraVaani — Multilingual Voice Assistant, Hybrid RAG & Toll-Free IVR for Godavari Pushkaralu 2027"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "wsproto>=1.2.0",
+    "edge-tts>=6.1.0",
+    "gTTS>=2.5.0",
+]
+
+[tool.vercel]
+entrypoint = "backend.fastapi_app:app"

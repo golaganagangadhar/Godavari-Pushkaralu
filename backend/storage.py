@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT_DIR / "data" / "yatravaani.db"
+DB_PATH = Path("/tmp/yatravaani.db") if os.environ.get("VERCEL") == "1" else (ROOT_DIR / "data" / "yatravaani.db")
 
 _DB_LOCK = threading.Lock()
 _CONN: sqlite3.Connection | None = None
