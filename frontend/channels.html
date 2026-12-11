@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YatraVaani — WhatsApp &amp; Phone Call IVR Simulator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #e2e8f0; color: #0f172a; }
+    .topbar {
+      background: #0f2942; color: #fff; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .topbar h1 { font-size: 19px; font-weight: 800; }
+    .nav a {
+      color: #cbd5e1; text-decoration: none; margin-left: 10px; font-size: 13px; font-weight: 700;
+      background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 16px;
+    }
+    .wrap {
+      max-width: 1080px; margin: 20px auto; padding: 0 16px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    }
+    @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+
+    .phone-frame {
+      background: #fff; border-radius: 20px; overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 41, 66, 0.14);
+      display: flex; flex-direction: column; min-height: 540px;
+    }
+    .wa-head { background: #075e54; color: #fff; padding: 14px 18px; }
+    .wa-head h2 { font-size: 17px; }
+    .wa-head small { color: #d1fae5; font-size: 12px; }
+    .wa-chat {
+      flex: 1; background: #ece5dd; padding: 14px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .bubble { max-width: 85%; padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45; }
+    .bubble.bot { background: #fff; align-self: flex-start; border-top-left-radius: 0; }
+    .bubble.user { background: #dcf8c6; align-self: flex-end; border-top-right-radius: 0; }
+    .wa-controls { padding: 12px; background: #f0f0f0; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; gap: 8px; }
+    select, input { padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; }
+    .btn-wa { background: #128c7e; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    .ivr-head { background: #1e293b; color: #fff; padding: 14px 18px; }
+    .ivr-head h2 { font-size: 17px; }
+    .ivr-head small { color: #94a3b8; font-size: 12px; }
+    .ivr-body {
+      flex: 1; background: #0f172a; color: #e2e8f0; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ivr-screen {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px;
+      min-height: 180px; font-size: 14px; line-height: 1.5;
+    }
+    .ivr-action {
+      margin-top: 10px; font-size: 12px; font-weight: 800; color: #fbbf24;
+    }
+    .btn-call {
+      background: #16a34a; color: #fff; border: none; padding: 10px 16px;
+      border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 14px;
+    }
+    .quick-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      background: #334155; color: #e2e8f0; border: none; border-radius: 12px;
+      padding: 5px 10px; font-size: 11px; cursor: pointer;
+    }
+
+    /* Smartphone Dialpad + Real-Time Call Screen */
+    .dial-display-wrap {
+      background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .dial-display {
+      font-size: 24px; font-weight: 800; letter-spacing: 1.5px; color: #f8fafc;
+      font-family: ui-monospace, Consolas, monospace; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dial-sub { font-size: 11px; color: #38bdf8; font-weight: 700; }
+    .dial-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      max-width: 280px; margin: 0 auto 12px;
+    }
+    .dial-key {
+      background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 50%;
+      height: 54px; width: 54px; margin: 0 auto; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; transition: transform 0.08s, background 0.12s;
+    }
+    .dial-key:active { transform: scale(0.93); background: #334155; }
+    .dial-key small { font-size: 8px; color: #94a3b8; font-weight: 700; letter-spacing: 0.8px; }
+    .call-green-btn {
+      width: 62px; height: 62px; border-radius: 50%; border: none; cursor: pointer;
+      background: #16a34a; color: #fff; font-size: 24px; display: block; margin: 0 auto;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.45);
+    }
+    .call-controls {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .ctrl-btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 12px;
+      padding: 8px 4px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .ctrl-btn.active { background: #0f4c81; border-color: #38bdf8; }
+    .ctrl-btn.end { background: #dc2626; border-color: #ef4444; }
+    .incall-keypad {
+      display: none; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px;
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>📡 "3 Doors, 1 Verified Brain" — WhatsApp &amp; Phone Call Demo</h1>
+    <div class="nav">
+      <a href="/?loc=ghat_gate_2">QR Web App</a>
+      <a href="/dashboard">Helpdesk &amp; Admin</a>
+      <a href="/poster">Print QR Poster</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- WhatsApp Simulator -->
+    <div class="phone-frame">
+      <div class="wa-head">
+        <h2>💬 WhatsApp Business Bot (+91 90000 20270)</h2>
+        <small>Voice Note &amp; Text • Connected to Official Verified KB (/api/whatsapp/webhook)</small>
+      </div>
+      <div class="wa-chat" id="waChat">
+        <div class="bubble bot">
+          🙏 Namaste! Send a voice note or message in Telugu, Hindi, Odia, Tamil, or English.<br>
+          <small style="color:#64748b;">Policy-compliant: Answers strictly from verified pilgrim data.</small>
+        </div>
+      </div>
+      <div class="wa-controls">
+        <div class="row">
+          <select id="waLang">
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="te">Telugu (తెలుగు)</option>
+            <option value="or">Odia (ଓଡ଼ିଆ)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="en">English</option>
+          </select>
+          <select id="waLoc">
+            <option value="bus_stand">Location: Bus Stand</option>
+            <option value="ghat_gate_2">Location: Ghat Gate 2</option>
+            <option value="kotilingala_ghat">Location: Kotilingala Ghat</option>
+            <option value="railway_station">Location: Railway Station</option>
+          </select>
+        </div>
+        <div class="row">
+          <input id="waInput" style="flex:1;" placeholder="Type or speak WhatsApp voice note..." value="पीने का पानी कहाँ मिलेगा?" />
+          <button class="btn-wa" id="waMicBtn" onclick="recordWAVoice()" style="background:#0f4c81;" title="Speak Voice Note">🎙️</button>
+          <button class="btn-wa" onclick="sendWA()">Send</button>
+        </div>
+        <div class="quick-row">
+          <button class="chip" style="background:#d1fae5;color:#065f46;" onclick="sendWALocationPin()">📍 Share GPS Pin (Kotilingala)</button>
+          <button class="chip" style="background:#e2e8f0;color:#1e293b;" onclick="quickWA('Which ghat is free for fast bath?')">Fastest Ghat</button>
+          <button class="chip" style="background:#e2e8f0;color:#1e293b;" onclick="quickWA('ఘాట్ సమయాలు చెప్పండి')">Telugu Timings</button>
+          <button class="chip" style="background:#fee2e2;color:#991b1b;" onclick="quickWA('My grandfather is missing')">SOS Handover</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smartphone Dialpad + Real-Time Call Screen -->
+    <div class="phone-frame">
+      <div class="ivr-head">
+        <h2>📞 Toll-Free Helpline (1800-425-2027)</h2>
+        <small>Multilingual Voice IVR • Press Keys (1–5) or Speak • Live Helpdesk</small>
+      </div>
+      <div class="ivr-body">
+        <!-- VIEW 1: Mobile Phone Dialpad -->
+        <div id="dialpadView">
+          <div class="dial-display-wrap">
+            <div>
+              <div class="dial-sub">TOLL-FREE PUSHKARALU HELPLINE</div>
+              <div class="dial-display" id="dialDisplay">18004252027</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="chip" onclick="setDialNum('18004252027')" title="Fill Helpline">1800</button>
+              <button class="chip" onclick="backspaceDial()" title="Backspace">⌫</button>
+            </div>
+          </div>
+
+          <div class="dial-grid">
+            <button class="dial-key" onclick="tapDialKey('1')">1<small>&nbsp;</small></button>
+            <button class="dial-key" onclick="tapDialKey('2')">2<small>ABC</small></button>
+            <button class="dial-key" onclick="tapDialKey('3')">3<small>DEF</small></button>
+            <button class="dial-key" onclick="tapDialKey('4')">4<small>GHI</small></button>
+            <button class="dial-key" onclick="tapDialKey('5')">5<small>JKL</small></button>
+            <button class="dial-key" onclick="tapDialKey('6')">6<small>MNO</small></button>
+            <button class="dial-key" onclick="tapDialKey('7')">7<small>PQRS</small></button>
+            <button class="dial-key" onclick="tapDialKey('8')">8<small>TUV</small></button>
+            <button class="dial-key" onclick="tapDialKey('9')">9<small>WXYZ</small></button>
+            <button class="dial-key" onclick="tapDialKey('*')">*</button>
+            <button class="dial-key" onclick="tapDialKey('0')">0<small>+</small></button>
+            <button class="dial-key" onclick="tapDialKey('#')">#</button>
+          </div>
+
+          <button class="call-green-btn" onclick="placeDialpadCall()" title="Dial 1800-425-2027">📞</button>
+          <div style="text-align:center;font-size:11px;color:#94a3b8;margin-top:8px;">
+            Tap digits or press green <strong>📞 Call</strong> to connect live voice assistant
+          </div>
+        </div>
+
+        <!-- VIEW 2: Active Real-Time Ongoing Call Screen -->
+        <div id="inCallView" style="display:none;flex:1;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;border-radius:10px;padding:8px 12px;margin-bottom:8px;border:1px solid #16a34a;">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#fff;">🛡️ YatraVaani (<span id="activeCallNum">1800-425-2027</span>)</div>
+                <div id="callStateBanner" style="font-size:11px;color:#4ade80;font-weight:700;">🟢 Connected</div>
+                <div id="wsStatusLine" style="font-size:10px;color:#38bdf8;margin-top:2px;">Connecting FastAPI WebSocket IVR...</div>
+              </div>
+              <div id="callTimer" style="font-family:monospace;font-size:14px;font-weight:800;color:#fbbf24;">00:00</div>
+            </div>
+
+            <div class="ivr-screen" id="ivrScreen" style="min-height:120px;max-height:165px;overflow-y:auto;">
+              <strong>IVR Status:</strong> Connecting call...
+            </div>
+
+            <div class="call-controls">
+              <button class="ctrl-btn active" id="ivrMicBtn" onclick="recordIVRVoice()">🎙️<br>Speak</button>
+              <button class="ctrl-btn active" id="btnToggleInKeypad" onclick="toggleInCallKeypad()">🔢<br>Keypad</button>
+              <button class="ctrl-btn active" id="btnSpeaker" onclick="toggleSpeaker()">🔊<br>Speaker</button>
+              <button class="ctrl-btn end" onclick="endDialpadCall()">🔴<br>End Call</button>
+            </div>
+
+            <div class="incall-keypad" id="inCallKeypad" style="display:grid;">
+              <button class="chip" id="kp1" onclick="pressIVRDigit('te','1')">1 తెలుగు (Telugu)</button>
+              <button class="chip" id="kp2" onclick="pressIVRDigit('hi','2')">2 हिन्दी (Hindi)</button>
+              <button class="chip" id="kp3" onclick="pressIVRDigit('or','3')">3 ଓଡ଼ିଆ (Odia)</button>
+              <button class="chip" id="kp4" onclick="pressIVRDigit('ta','4')">4 தமிழ் (Tamil)</button>
+              <button class="chip" id="kp5" onclick="pressIVRDigit('en','5')">5 English</button>
+              <button class="chip" id="kp6" style="background:#0f766e;" onclick="pressIVRMenu('6','free_ghat')">6 ⚡ Free Ghat Live</button>
+              <button class="chip" id="kp7" onclick="pressIVRMenu('7','timings')">7 🕒 Ghat Timings</button>
+              <button class="chip" id="kp8" onclick="pressIVRMenu('8','water_toilet')">8 💧 Water &amp; Toilet</button>
+              <button class="chip" id="kp9" onclick="pressIVRMenu('9','medical_food')">9 🏥 Medical &amp; Food</button>
+              <button class="chip" id="kp0" style="background:#b91c1c;" onclick="pressIVRMenu('0','helpdesk')">0 🚨 Live Helpdesk</button>
+            </div>
+
+            <div class="quick-row" id="ivrQuickRow" style="margin-top:8px;">
+              <button class="chip" id="qFree" style="background:#0f766e;color:#fff;" onclick="pressIVRMenu('6','free_ghat')">⚡ Free Ghat Now</button>
+              <button class="chip" id="qRoute" onclick="pressIVRMenu('7','timings')">🕒 Timings</button>
+              <button class="chip" id="qWater" onclick="pressIVRMenu('8','water_toilet')">💧 Water / Toilet</button>
+              <button class="chip" id="qSos" style="background:#991b1b;" onclick="pressIVRMenu('0','sos')">🚨 Emergency SOS</button>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:8px;">
+            <input id="ivrInput" style="flex:1;background:#1e293b;color:#fff;border-color:#475569;" placeholder="Speak or type your question..." value="" onkeydown="if(event.key==='Enter') sendIVR()" />
+            <button class="btn-call" onclick="sendIVR()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const waAudio = new Audio();
+    let speakerMuted = false;
+
+    function speak(text, lang) {
+      if (speakerMuted || !text) return;
+      if (["te", "hi", "ta", "en"].includes(lang)) {
+        waAudio.onerror = () => browserSpeak(text, lang);
+        waAudio.src = `/api/tts?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(text)}`;
+        waAudio.play().catch(() => browserSpeak(text, lang));
+        return;
+      }
+      browserSpeak(text, lang);
+    }
+
+    function browserSpeak(text, lang) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const map = { te: "te-IN", hi: "hi-IN", or: "or-IN", ta: "ta-IN", en: "en-IN" };
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = map[lang] || "en-IN";
+      window.speechSynthesis.speak(u);
+    }
+
+    function quickWA(txt) {
+      document.getElementById("waInput").value = txt;
+      sendWA();
+    }
+
+    function recordWAVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert("Use Chrome or Edge to speak live voice notes.");
+        return;
+      }
+      const btn = document.getElementById("waMicBtn");
+      const lang = document.getElementById("waLang").value;
+      const map = { te: "te-IN", hi: "hi-IN", or: "or-IN", ta: "ta-IN", en: "en-IN" };
+      const rec = new SR();
+      rec.lang = map[lang] || "en-IN";
+      btn.textContent = "🔴";
+      rec.onresult = (e) => {
+        document.getElementById("waInput").value = e.results[0][0].transcript;
+        sendWA();
+      };
+      rec.onend = () => { btn.textContent = "🎙️"; };
+      rec.start();
+    }
+
+    async function sendWALocationPin() {
+      const lang = document.getElementById("waLang").value;
+      const chat = document.getElementById("waChat");
+      chat.innerHTML += `<div class="bubble user">📍 <em>Shared GPS Pin (16.9958, 81.7736)</em></div>`;
+      const res = await fetch("/api/whatsapp/webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lat: 16.9958, lon: 81.7736, text: "nearest toilet and drinking water", lang, auto_lang: false })
+      });
+      const data = await res.json();
+      document.getElementById("waLoc").value = data.snapped_location_id;
+      renderWAReply(data);
+    }
+
+    function renderWAReply(data) {
+      const r = data.result;
+      const replyLang = r.detected_lang || document.getElementById("waLang").value;
+      document.getElementById("waLang").value = replyLang;
+      const chat = document.getElementById("waChat");
+      const tag = r.status === "handover" ? `🙋 Handed over (${r.ticket.id})` : `✔ Verified (${r.verified_meta.source})`;
+      const mapHtml = r.map_url ? ` • <a href="${r.map_url}" target="_blank" style="color:#075e54;font-weight:700;">🗺️ Map</a>` : "";
+      const audioHtml = data.tts_audio_url ? `<audio controls src="${data.tts_audio_url}" style="width:100%;height:30px;margin:6px 0 2px;"></audio>` : "";
+      chat.innerHTML += `<div class="bubble bot">🔊 <em>[WhatsApp Voice Note • ${replyLang.toUpperCase()}]</em><br>${r.answer}${audioHtml}<small style="color:#475569;">${tag}${mapHtml}</small></div>`;
+      chat.scrollTop = chat.scrollHeight;
+      speak(r.answer, replyLang);
+    }
+
+    async function sendWA() {
+      const text = document.getElementById("waInput").value.trim();
+      const lang = document.getElementById("waLang").value;
+      const location_id = document.getElementById("waLoc").value;
+      if (!text) return;
+
+      const chat = document.getElementById("waChat");
+      chat.innerHTML += `<div class="bubble user">🎙️ ${text}</div>`;
+
+      const res = await fetch("/api/whatsapp/webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, lang, location_id, auto_lang: true })
+      });
+      const data = await res.json();
+      renderWAReply(data);
+    }
+
+    let ivrSeq = 0;
+    let ivrCurrentLang = "en";
+    let ivrCurrentLoc = "ghat_gate_2";
+    let ivrLangLocked = false;
+    let dialNumber = "18004252027";
+    let callTimerId = null;
+    let callSeconds = 0;
+    let ivrHelpdeskPollId = null;
+    let ivrActiveTicketId = "";
+    let ivrSeenOpMsgIds = new Set();
+    let ivrSocket = null;
+    let ivrCallId = "";
+
+    const IVR_LOCALE = {
+      te: {
+        banner: "🟢 తెలుగు ఎంపికైంది • మీకు కావలసిన సేవను అడగండి",
+        welcomeAsk: "మీరు తెలుగు ఎంచుకున్నారు. మీకు ఏ సమాచారం లేదా సేవ కావాలి? ఖాళీ ఘాట్ కోసం 6, ఘాట్ సమయాల కోసం 7, మరుగుదొడ్లు మరియు త్రాగునీటి కోసం 8, మెడికల్ లేదా అన్నదానం కోసం 9, అధికారితో మాట్లాడటానికి 0 నొక్కండి — లేదా మైక్‌లో మాట్లాడండి.",
+        placeholder: "తెలుగులో మాట్లాడండి లేదా టైప్ చేయండి...",
+        speakLabel: "🎙️<br>మాట్లాడండి",
+        k6: "6 ⚡ ఖాళీ ఘాట్", k7: "7 🕒 సమయాలు", k8: "8 💧 నీరు & టాయిలెట్", k9: "9 🏥 వైద్యం & అన్నదానం", k0: "0 🚨 అధికారి కాల్",
+        queries: {
+          free_ghat: "ఇప్పుడు ఏ ఘాట్ ఖాళీగా ఉంది?",
+          timings: "స్నాన ఘాట్ సమయాలు చెప్పండి",
+          water_toilet: "త్రాగునీరు మరియు మరుగుదొడ్లు ఎక్కడ ఉన్నాయి?",
+          medical_food: "మెడికల్ క్యాంప్ మరియు అన్నదానం ఎక్కడ ఉంది?",
+          helpdesk: "నాకు సహాయం కావాలి హెల్ప్‌డెస్క్ అధికారితో మాట్లాడాలి",
+          sos: "మా పిల్లవాడు తప్పిపోయాడు అత్యవసర సహాయం కావాలి"
+        }
+      },
+      hi: {
+        banner: "🟢 हिन्दी चुनी गई • कृपया अपनी सेवा या सवाल पूछें",
+        welcomeAsk: "आपने हिन्दी चुनी है। बताइए आपको क्या सेवा या जानकारी चाहिए? खाली घाट जानने के लिए 6, घाट समय के लिए 7, पानी और शौचालय के लिए 8, मेडिकल और भोजन के लिए 9, अधिकारी से बात करने के लिए 0 दबाएं — या बोलकर पूछें।",
+        placeholder: "हिन्दी में बोलें या लिखें...",
+        speakLabel: "🎙️<br>बोलें",
+        k6: "6 ⚡ खाली घाट", k7: "7 🕒 घाट समय", k8: "8 💧 पानी और शौचालय", k9: "9 🏥 मेडिकल और भोजन", k0: "0 🚨 अधिकारी कॉल",
+        queries: {
+          free_ghat: "अभी कौन सा घाट खाली है?",
+          timings: "घाट स्नान का समय क्या है?",
+          water_toilet: "पीने का पानी और शौचालय कहाँ मिलेगा?",
+          medical_food: "मेडिकल कैंप और अन्नदानम कहाँ है?",
+          helpdesk: "हेल्पडेस्क अधिकारी से बात करनी है",
+          sos: "मेरा बच्चा खो गया है आपातकालीन मदद चाहिए"
+        }
+      },
+      or: {
+        banner: "🟢 ଓଡ଼ିଆ ବଛାଗଲା • ଦୟାକରି ଆପଣଙ୍କ ସେବା ପଚାରନ୍ତୁ",
+        welcomeAsk: "ଆପଣ ଓଡ଼ିଆ ବାଛିଛନ୍ତି। ଆପଣଙ୍କୁ କେଉଁ ସେବା କିମ୍ବା ସୂଚନା ଦରକାର? ଖାଲି ଘାଟ ପାଇଁ 6, ସମୟ ପାଇଁ 7, ପାଣି ଓ ଶୌଚାଳୟ ପାଇଁ 8, ମେଡିକାଲ ଓ ଅନ୍ନଦାନ ପାଇଁ 9, ଅଧିକାରୀଙ୍କ ପାଇଁ 0 ଦବାନ୍ତୁ — କିମ୍ବା କୁହନ୍ତୁ।",
+        placeholder: "ଓଡ଼ିଆରେ କୁହନ୍ତୁ କିମ୍ବା ଲେଖନ୍ତୁ...",
+        speakLabel: "🎙️<br>କୁହନ୍ତୁ",
+        k6: "6 ⚡ ଖାଲି ଘାଟ", k7: "7 🕒 ସମୟ", k8: "8 💧 ପାଣି ଓ ଶୌଚାଳୟ", k9: "9 🏥 ମେଡିକାଲ ଓ ଅନ୍ନଦାନ", k0: "0 🚨 ଅଧିକାରୀ କଲ୍",
+        queries: {
+          free_ghat: "ଏବେ କେଉଁ ଘାଟ ଖାଲି ଅଛି?",
+          timings: "ଘାଟ ସମୟ କେତେବେଳେ?",
+          water_toilet: "ପିଇବା ପାଣି ଓ ଶୌଚାଳୟ କେଉଁଠି ଅଛି?",
+          medical_food: "ମେଡିକାଲ କ୍ୟାମ୍ପ ଓ ଅନ୍ନଦାନ କେଉଁଠି ଅଛି?",
+          helpdesk: "ହେଲ୍ପଡେସ୍କ ଅଧିକାରୀଙ୍କ ସହ କଥା ହେବାକୁ ଚାହୁଁଛି",
+          sos: "ମୋ ପିଲା ହଜିଯାଇଛି ଜରୁରୀ ସାହାଯ୍ୟ ଦରକାର"
+        }
+      },
+      ta: {
+        banner: "🟢 தமிழ் தேர்வு செய்யப்பட்டது • உங்கள் சேவையைக் கேளுங்கள்",
+        welcomeAsk: "நீங்கள் தமிழ் தேர்ந்தெடுத்துள்ளீர்கள். உங்களுக்கு என்ன சேவை அல்லது தகவல் வேண்டும்? கூட்டமில்லாத படித்துறைக்கு 6, நேரத்திற்கு 7, தண்ணீர் மற்றும் கழிப்பறைக்கு 8, மருத்துவம் மற்றும் உணவுக்கு 9, உதவி அதிகாரியுடன் பேச 0 அழுத்தவும் — அல்லது பேசுங்கள்.",
+        placeholder: "தமிழில் பேசுங்கள் அல்லது எழுதுங்கள்...",
+        speakLabel: "🎙️<br>பேசுங்கள்",
+        k6: "6 ⚡ காலி படித்துறை", k7: "7 🕒 நேரம்", k8: "8 💧 தண்ணீர் & கழிப்பறை", k9: "9 🏥 மருத்துவம் & உணவு", k0: "0 🚨 அதிகாரி அழைப்பு",
+        queries: {
+          free_ghat: "இப்போது எந்த படித்துறை கூட்டமில்லாமல் காலியாக உள்ளது?",
+          timings: "படித்துறை குளியல் நேரம் என்ன?",
+          water_toilet: "குடிநீர் மற்றும் கழிப்பறை எங்கே உள்ளது?",
+          medical_food: "மருத்துவ முகாம் மற்றும் அன்னதானம் எங்கே உள்ளது?",
+          helpdesk: "உதவி மைய அதிகாரியிடம் பேச வேண்டும்",
+          sos: "என் குழந்தை காணவில்லை அவசர உதவி வேண்டும்"
+        }
+      },
+      en: {
+        banner: "🟢 English Selected • Ask for Any Pilgrim Service",
+        welcomeAsk: "You selected English. What service or information do you need today? Press 6 for the least crowded ghat, 7 for ghat timings, 8 for drinking water and toilets, 9 for medical and food, 0 to speak with a live officer — or tap Speak and ask.",
+        placeholder: "Speak or type your question in English...",
+        speakLabel: "🎙️<br>Speak",
+        k6: "6 ⚡ Free Ghat Live", k7: "7 🕒 Ghat Timings", k8: "8 💧 Water & Toilet", k9: "9 🏥 Medical & Food", k0: "0 🚨 Live Helpdesk",
+        queries: {
+          free_ghat: "Which ghat is free now for fast bathing?",
+          timings: "ghat timings",
+          water_toilet: "drinking water and toilet",
+          medical_food: "medical camp and annadanam",
+          helpdesk: "connect me to helpdesk officer",
+          sos: "my child is missing emergency help"
+        }
+      }
+    };
+
+    function applyIVRLocaleUI(code) {
+      const ui = IVR_LOCALE[code] || IVR_LOCALE.en;
+      document.getElementById("ivrInput").placeholder = ui.placeholder;
+      document.getElementById("ivrMicBtn").innerHTML = ui.speakLabel;
+      document.getElementById("kp6").textContent = ui.k6;
+      document.getElementById("kp7").textContent = ui.k7;
+      document.getElementById("kp8").textContent = ui.k8;
+      document.getElementById("kp9").textContent = ui.k9;
+      document.getElementById("kp0").textContent = ui.k0;
+      ["1","2","3","4","5"].forEach((d, idx) => {
+        const codes = ["te","hi","or","ta","en"];
+        const el = document.getElementById("kp" + d);
+        if (el) el.style.background = codes[idx] === code ? "#0284c7" : "#334155";
+      });
+    }
+
+    function speakSequence(items, mySeq, idx = 0) {
+      if (mySeq !== ivrSeq || speakerMuted || idx >= items.length) return;
+      const [text, lang] = items[idx];
+      const next = () => {
+        if (mySeq !== ivrSeq) return;
+        setTimeout(() => speakSequence(items, mySeq, idx + 1), 160);
+      };
+      if (["te", "hi", "ta", "en"].includes(lang)) {
+        waAudio.onended = next;
+        waAudio.onerror = () => {
+          browserSpeakWithCb(text, lang, next);
+        };
+        waAudio.src = `/api/tts?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(text)}`;
+        waAudio.play().catch(() => browserSpeakWithCb(text, lang, next));
+        return;
+      }
+      browserSpeakWithCb(text, lang, next);
+    }
+
+    function browserSpeakWithCb(text, lang, doneCb) {
+      if (!("speechSynthesis" in window)) {
+        setTimeout(doneCb, 1800);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const map = { te: "te-IN", hi: "hi-IN", or: "or-IN", ta: "ta-IN", en: "en-IN" };
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = map[lang] || "en-IN";
+      let finished = false;
+      const finishOnce = () => {
+        if (finished) return;
+        finished = true;
+        doneCb();
+      };
+      u.onend = finishOnce;
+      u.onerror = finishOnce;
+      setTimeout(finishOnce, 4500);
+      window.speechSynthesis.speak(u);
+    }
+
+    const DTMF_FREQS = {
+      "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
+      "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
+      "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
+      "*": [941, 1209], "0": [941, 1336], "#": [941, 1477]
+    };
+
+    function playDTMF(key) {
+      try {
+        const pair = DTMF_FREQS[key] || [440, 480];
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const gain = ctx.createGain();
+        gain.gain.value = 0.04;
+        gain.connect(ctx.destination);
+        pair.forEach(freq => {
+          const o = ctx.createOscillator();
+          o.type = "sine";
+          o.frequency.value = freq;
+          o.connect(gain);
+          o.start();
+          setTimeout(() => o.stop(), 110);
+        });
+        setTimeout(() => ctx.close(), 150);
+      } catch (e) {}
+    }
+
+    function tapDialKey(ch) {
+      playDTMF(ch);
+      if (dialNumber.length < 15) {
+        dialNumber += ch;
+        document.getElementById("dialDisplay").textContent = dialNumber;
+      }
+    }
+
+    function setDialNum(num) {
+      playDTMF("1");
+      dialNumber = num;
+      document.getElementById("dialDisplay").textContent = dialNumber;
+    }
+
+    function backspaceDial() {
+      dialNumber = dialNumber.slice(0, -1);
+      document.getElementById("dialDisplay").textContent = dialNumber || "_";
+    }
+
+    function formatCallTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function toggleSpeaker() {
+      speakerMuted = !speakerMuted;
+      const btn = document.getElementById("btnSpeaker");
+      btn.classList.toggle("active", !speakerMuted);
+      btn.innerHTML = speakerMuted ? "🔇<br>Muted" : "🔊<br>Speaker";
+      if (speakerMuted) {
+        try { waAudio.pause(); } catch (e) {}
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function toggleInCallKeypad() {
+      const kp = document.getElementById("inCallKeypad");
+      const btn = document.getElementById("btnToggleInKeypad");
+      const open = kp.style.display === "grid";
+      kp.style.display = open ? "none" : "grid";
+      btn.classList.toggle("active", !open);
+    }
+
+    function placeDialpadCall() {
+      const num = dialNumber.trim() || "18004252027";
+      document.getElementById("activeCallNum").textContent = num;
+      document.getElementById("dialpadView").style.display = "none";
+      document.getElementById("inCallView").style.display = "flex";
+      document.getElementById("inCallKeypad").style.display = "grid";
+      document.getElementById("btnToggleInKeypad").classList.add("active");
+      document.getElementById("callStateBanner").textContent = "📞 Dialing...";
+      ivrLangLocked = false;
+      ivrCurrentLang = "en";
+      callSeconds = 0;
+      document.getElementById("callTimer").textContent = "00:00";
+      playDTMF("ring");
+      setTimeout(() => {
+        document.getElementById("callStateBanner").textContent = "🟢 Connected — Press 1–5 to Choose Language";
+        if (callTimerId) clearInterval(callTimerId);
+        callTimerId = setInterval(() => {
+          callSeconds += 1;
+          document.getElementById("callTimer").textContent = formatCallTime(callSeconds);
+        }, 1000);
+        connectIVRSocket();
+        startIVRCall();
+      }, 650);
+    }
+
+    function connectIVRSocket() {
+      if (ivrSocket) { try { ivrSocket.close(); } catch (e) {} }
+      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${proto}//${window.location.host}/ws/ivr/call?loc=${encodeURIComponent(ivrCurrentLoc)}`;
+      try {
+        ivrSocket = new WebSocket(wsUrl);
+        ivrSocket.onmessage = (evt) => {
+          const msg = JSON.parse(evt.data);
+          if (msg.type === "call_ready") {
+            ivrCallId = msg.call_id;
+            const tts = (msg.speech && msg.speech.tts_engine) || "Indic TTS";
+            const db = (msg.storage && msg.storage.engine) || "sqlite";
+            document.getElementById("wsStatusLine").textContent = `⚡ FastAPI WS Live (${ivrCallId}) • DB: ${db} • ${tts}`;
+          } else if (msg.type === "ivr_response") {
+            handleIVRReplyData(msg, msg.query || document.getElementById("ivrInput").value.trim(), false);
+          }
+        };
+        ivrSocket.onerror = () => {
+          document.getElementById("wsStatusLine").textContent = "HTTP Webhook Mode (/api/ivr/webhook)";
+        };
+      } catch (e) {
+        document.getElementById("wsStatusLine").textContent = "HTTP Webhook Mode (/api/ivr/webhook)";
+      }
+    }
+
+    function endDialpadCall() {
+      ++ivrSeq;
+      ivrLangLocked = false;
+      if (ivrSocket && ivrSocket.readyState === WebSocket.OPEN) {
+        try { ivrSocket.send(JSON.stringify({ type: "hangup" })); } catch (e) {}
+        try { ivrSocket.close(); } catch (e) {}
+      }
+      ivrSocket = null;
+      ivrCallId = "";
+      if (callTimerId) { clearInterval(callTimerId); callTimerId = null; }
+      if (ivrHelpdeskPollId) { clearInterval(ivrHelpdeskPollId); ivrHelpdeskPollId = null; }
+      if (ivrActiveTicketId) {
+        fetch("/api/call/signal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ticket_id: ivrActiveTicketId, action: "end" })
+        }).catch(() => {});
+        ivrActiveTicketId = "";
+      }
+      waAudio.onended = null;
+      try { waAudio.pause(); } catch (e) {}
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      playDTMF("#");
+      document.getElementById("inCallView").style.display = "none";
+      document.getElementById("dialpadView").style.display = "block";
+    }
+
+    function startIVRCall() {
+      const mySeq = ++ivrSeq;
+      applyIVRLocaleUI("en");
+      document.getElementById("ivrScreen").innerHTML = `
+        <strong>🟢 STEP 1: PLEASE CHOOSE YOUR LANGUAGE</strong><br><br>
+        🔊 • తెలుగు కోసం <strong>1</strong> నొక్కండి<br>
+        🔊 • हिन्दी के लिए <strong>2</strong> दबाएं<br>
+        🔊 • ଓଡ଼ିଆ ପାଇଁ <strong>3</strong> ଦବାନ୍ତୁ<br>
+        🔊 • தமிழுக்கு <strong>4</strong> அழுத்தவும்<br>
+        🔊 • For English, press <strong>5</strong>
+      `;
+      speakSequence([
+        ["Welcome to YatraVaani Godavari Pushkaralu Helpline.", "en"],
+        ["తెలుగు కోసం 1 నొక్కండి.", "te"],
+        ["हिन्दी के लिए 2 दबाएं.", "hi"],
+        ["ଓଡ଼ିଆ ପାଇଁ 3 ଦବାନ୍ତୁ.", "or"],
+        ["தமிழுக்கு 4 அழுத்தவும்.", "ta"],
+        ["For English, press 5.", "en"]
+      ], mySeq);
+    }
+
+    function pressIVRDigit(code, digit) {
+      const mySeq = ++ivrSeq;
+      waAudio.onended = null;
+      try { waAudio.pause(); } catch (e) {}
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      playDTMF(digit);
+      ivrCurrentLang = code;
+      ivrLangLocked = true;
+      const ui = IVR_LOCALE[code] || IVR_LOCALE.en;
+      applyIVRLocaleUI(code);
+      document.getElementById("callStateBanner").textContent = ui.banner;
+      document.getElementById("ivrScreen").innerHTML = `
+        <strong>🔢 Keypad ${digit} → STEP 2: ASK FOR SERVICE</strong><br><br>
+        🔊 ${ui.welcomeAsk}
+      `;
+      if (ivrSocket && ivrSocket.readyState === WebSocket.OPEN) {
+        try { ivrSocket.send(JSON.stringify({ type: "dtmf", digit })); } catch (e) {}
+      }
+      if (mySeq === ivrSeq) speak(ui.welcomeAsk, code);
+    }
+
+    function pressIVRMenu(digit, serviceKey) {
+      playDTMF(digit);
+      const ui = IVR_LOCALE[ivrCurrentLang] || IVR_LOCALE.en;
+      const queryTxt = (ui.queries && ui.queries[serviceKey]) || serviceKey;
+      document.getElementById("ivrInput").value = queryTxt;
+      sendIVR(undefined, true);
+    }
+
+    function quickIVR(txt) {
+      document.getElementById("inCallView").style.display = "flex";
+      document.getElementById("dialpadView").style.display = "none";
+      document.getElementById("ivrInput").value = txt;
+      sendIVR();
+    }
+
+    function recordIVRVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert("Use Chrome or Edge to speak live on the phone call.");
+        return;
+      }
+      const btn = document.getElementById("ivrMicBtn");
+      const lang = ivrCurrentLang;
+      const map = { te: "te-IN", hi: "hi-IN", or: "or-IN", ta: "ta-IN", en: "en-IN" };
+      const rec = new SR();
+      rec.lang = map[lang] || "en-IN";
+      rec.maxAlternatives = 5;
+      btn.innerHTML = "🔴<br>Listening";
+      rec.onresult = (e) => {
+        const res = e.results[0];
+        const primary = res[0].transcript;
+        const alts = Array.from(res).map(a => (a.transcript || "").trim()).filter(Boolean);
+        document.getElementById("ivrInput").value = primary;
+        sendIVR(alts, false);
+      };
+      rec.onend = () => {
+        const ui = IVR_LOCALE[ivrCurrentLang] || IVR_LOCALE.en;
+        btn.innerHTML = ui.speakLabel;
+      };
+      rec.start();
+    }
+
+    function startDialpadHelpdeskPoll(ticketId, replyLang) {
+      if (ivrHelpdeskPollId) clearInterval(ivrHelpdeskPollId);
+      ivrActiveTicketId = ticketId;
+      ivrSeenOpMsgIds = new Set();
+      ivrHelpdeskPollId = setInterval(async () => {
+        if (!ivrActiveTicketId) return;
+        try {
+          const r = await fetch(`/api/call/state?ticket_id=${encodeURIComponent(ivrActiveTicketId)}`);
+          const d = await r.json();
+          const call = d.call;
+          if (!call) return;
+          if (call.status === "connected") {
+            document.getElementById("callStateBanner").textContent = "🟢 Live Helpdesk Officer Joined Call";
+          } else if (call.status === "ended") {
+            document.getElementById("callStateBanner").textContent = "📵 Helpdesk Ended Call";
+            clearInterval(ivrHelpdeskPollId);
+            ivrHelpdeskPollId = null;
+          }
+          if (call.live_messages && call.live_messages.length) {
+            call.live_messages.forEach(m => {
+              if (!ivrSeenOpMsgIds.has(m.id)) {
+                ivrSeenOpMsgIds.add(m.id);
+                if (m.sender === "operator") {
+                  document.getElementById("ivrScreen").innerHTML += `<div style="margin-top:8px;padding:6px;background:#064e3b;border-radius:6px;"><strong>🛡️ Officer (${m.time}):</strong> ${m.text}</div>`;
+                  document.getElementById("ivrScreen").scrollTop = document.getElementById("ivrScreen").scrollHeight;
+                  speak(m.text, replyLang);
+                }
+              }
+            });
+          }
+        } catch (e) {}
+      }, 1200);
+    }
+
+    let pendingIvrSeq = 0;
+
+    const IVR_FOLLOWUP_ASK = {
+      te: "ఇంకా ఏమైనా అడగాలి అనుకుంటున్నారా?",
+      hi: "क्या आप कुछ और पूछना चाहते हैं?",
+      or: "ଆପଣ ଆଉ କିଛି ପଚାରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
+      ta: "நீங்கள் வேறு ஏதாவது கேட்க விரும்புகிறீர்களா?",
+      en: "Do you want to ask anything else?"
+    };
+
+    function handleIVRReplyData(data, speech_text, forceLangLock) {
+      const mySeq = pendingIvrSeq || ++ivrSeq;
+      const lang = ivrCurrentLang;
+      const replyLang = (forceLangLock || ivrLangLocked) ? lang : (data.detected_lang || (data.result && data.result.detected_lang) || lang);
+      ivrCurrentLang = replyLang;
+      applyIVRLocaleUI(replyLang);
+      const actionText = data.ivr_action === "transfer_to_helpdesk"
+        ? `🚨 ACTION: REAL-TIME TRANSFER TO HELPDESK (Ticket ${(data.ticket || (data.result && data.result.ticket)).id})`
+        : "🔊 ACTION: ANSWERED VERIFIED BY VOICE ASSISTANT (SQLite LOGGED)";
+
+      const tkt = data.ticket || (data.result && data.result.ticket);
+      const isTransfer = data.ivr_action === "transfer_to_helpdesk";
+      const followup = !isTransfer ? (IVR_FOLLOWUP_ASK[replyLang] || IVR_FOLLOWUP_ASK.en) : "";
+      const spokenFull = followup ? `${data.say} ${followup}` : data.say;
+
+      if (isTransfer && tkt) {
+        document.getElementById("callStateBanner").textContent = `🚨 Connecting Officer (${tkt.id})...`;
+        startDialpadHelpdeskPoll(tkt.id, replyLang);
+      }
+
+      if (data.wait_check_prompt) {
+        document.getElementById("ivrScreen").innerHTML = `
+          <strong>Caller Speech (${replyLang.toUpperCase()}):</strong> "${speech_text}"<br><br>
+          <strong>⏳ Voice Assistant:</strong><br><em>"${data.wait_check_prompt}"</em>
+          <div class="ivr-action" style="color:#38bdf8;">🔄 CHECKING LIVE GHAT CROWD &amp; CONTROL ROOM UPDATES...</div>
+        `;
+        speak(data.wait_check_prompt, replyLang);
+        setTimeout(() => {
+          if (mySeq !== ivrSeq) return;
+          document.getElementById("ivrScreen").innerHTML = `
+            <strong>Caller Speech (${replyLang.toUpperCase()}):</strong> "${speech_text}"<br><br>
+            <strong>⏳ Checked Live Update:</strong> <em>${data.wait_check_prompt}</em><br><br>
+            <strong>IVR Spoken Live Answer:</strong><br>${data.say}${followup ? `<br><em style="color:#38bdf8;">💬 ${followup}</em>` : ""}
+            <div class="ivr-action">${actionText}</div>
+          `;
+          speak(spokenFull, replyLang);
+        }, 2500);
+        return;
+      }
+
+      document.getElementById("ivrScreen").innerHTML = `
+        <strong>Caller Speech (${replyLang.toUpperCase()}):</strong> "${speech_text}"<br><br>
+        <strong>IVR Spoken Response:</strong><br>${data.say}${followup ? `<br><em style="color:#38bdf8;">💬 ${followup}</em>` : ""}
+        <div class="ivr-action">${actionText}</div>
+      `;
+      speak(spokenFull, replyLang);
+    }
+
+    async function sendIVR(alternatives, forceLangLock = false) {
+      pendingIvrSeq = ++ivrSeq;
+      waAudio.onended = null;
+      const speech_text = document.getElementById("ivrInput").value.trim();
+      if (!speech_text) return;
+      const lang = ivrCurrentLang;
+      const location_id = ivrCurrentLoc;
+      const autoLang = !(forceLangLock || ivrLangLocked);
+
+      if (ivrSocket && ivrSocket.readyState === WebSocket.OPEN) {
+        ivrSocket.send(JSON.stringify({
+          type: "speech_text",
+          text: speech_text,
+          lang,
+          location_id,
+          auto_lang: autoLang,
+          alternatives,
+          input_mode: Array.isArray(alternatives) ? "ws_voice" : "ws_dtmf_or_text"
+        }));
+        return;
+      }
+
+      const res = await fetch("/api/ivr/webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          call_id: ivrCallId || undefined,
+          speech_text,
+          lang,
+          location_id,
+          auto_lang: autoLang,
+          alternatives
+        })
+      });
+      const data = await res.json();
+      handleIVRReplyData(data, speech_text, forceLangLock);
+    }
+  </script>
+</body>
+</html>

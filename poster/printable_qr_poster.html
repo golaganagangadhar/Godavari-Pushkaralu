@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YatraVaani — Printable A4 QR Poster (Godavari Ghat Gate 2)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #e9eef5;
+      color: #10243e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .toolbar {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .toolbar label { font-weight: 600; font-size: 14px; }
+    .toolbar select, .toolbar input {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .toolbar button {
+      background: #0f4c81;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .poster {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      border: 6px solid #0f4c81;
+      border-radius: 14px;
+      padding: 16mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 35px rgba(16, 36, 62, 0.15);
+    }
+    .header {
+      background: linear-gradient(135deg, #0f4c81, #1565c0);
+      color: #fff;
+      padding: 16px 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #ff9800;
+      color: #10243e;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .header h1 {
+      font-size: 28px;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+    .header p {
+      font-size: 15px;
+      opacity: 0.95;
+    }
+    .location-strip {
+      background: #fff4e5;
+      border: 2px solid #ff9800;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      margin: 14px 0;
+    }
+    .location-strip .loc-en {
+      font-size: 22px;
+      font-weight: 800;
+      color: #b45309;
+    }
+    .location-strip .loc-sub {
+      font-size: 15px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 3px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: center;
+      margin: 6px 0 14px;
+    }
+    .qr-box {
+      border: 3px dashed #0f4c81;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      background: #f8fbff;
+    }
+    .qr-box img {
+      width: 210px;
+      height: 210px;
+      display: block;
+      margin: 0 auto 10px;
+      background: #fff;
+      padding: 8px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .qr-cta {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f4c81;
+    }
+    .qr-url {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    .steps-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-card {
+      background: #f1f5f9;
+      border-left: 6px solid #0f4c81;
+      padding: 11px 14px;
+      border-radius: 8px;
+    }
+    .step-card strong {
+      font-size: 16px;
+      display: block;
+      color: #0f4c81;
+      margin-bottom: 2px;
+    }
+    .step-card span {
+      font-size: 14px;
+      color: #334155;
+    }
+    .lang-banner {
+      background: #eef6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .lang-banner .title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .lang-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      background: #ffffff;
+      border: 1.5px solid #1d4ed8;
+      color: #1e3a8a;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+    }
+    .icons-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .icon-tile {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      background: #fafafa;
+    }
+    .icon-tile .emoji { font-size: 28px; display: block; margin-bottom: 4px; }
+    .icon-tile .lbl { font-size: 13px; font-weight: 700; color: #1e293b; }
+    .fallback-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .call-box {
+      background: #10243e;
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .call-box .small { font-size: 12px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; }
+    .call-box .big { font-size: 22px; font-weight: 800; color: #ffd54f; margin-top: 2px; }
+    .wa-box {
+      background: #065f46;
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .wa-box .small { font-size: 12px; color: #d1fae5; text-transform: uppercase; font-weight: 700; }
+    .wa-box .big { font-size: 20px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .footer {
+      border-top: 2px solid #e2e8f0;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #475569;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .poster { box-shadow: none; border-width: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <label for="locSelect">Location:</label>
+    <select id="locSelect" onchange="updatePoster()">
+      <option value="ghat_gate_2">Godavari Ghat — Gate 2</option>
+      <option value="kotilingala_ghat">Koti Lingala Ghat (Ghat 4)</option>
+      <option value="bus_stand">Central Bus Stand — Bay 1</option>
+      <option value="railway_station">Railway Station — East Gate</option>
+    </select>
+    <label for="hostInput">Phone-Reachable URL:</label>
+    <input id="hostInput" type="text" value="http://localhost:8000" oninput="updatePoster()" style="width: 230px;" />
+    <a id="testLink" href="http://localhost:8000/?loc=ghat_gate_2" target="_blank" style="font-size:13px;font-weight:700;color:#0f4c81;text-decoration:none;">Test Link ↗</a>
+    <button id="btnWifiToggle" onclick="toggleOfflineWifiMode()" style="background:#065f46;">📶 Use Offline Wi-Fi QR</button>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="toolbar" style="font-size:12px;color:#334155;padding:7px 14px;margin-top:-8px;">
+    <span id="tunnelStatus">⏳ Starting Public HTTPS Tunnel so ANY phone (even on 4G/5G) can scan this QR...</span>
+  </div>
+
+  <div class="poster">
+    <div>
+      <div class="header">
+        <div class="badge">Official Pilgrim Voice Assistance • No App Needed</div>
+        <h1>YatraVaani — Scan &amp; Speak for Help</h1>
+        <p>Instant Verified Directions, Ghat Timings &amp; Facilities in Your Language</p>
+      </div>
+
+      <div class="location-strip">
+        <div class="loc-en" id="locTitle">📍 YOU ARE AT: GODAVARI PUSHKAR GHAT — GATE 2</div>
+        <div class="loc-sub" id="locSub">గేట్ 2 • गेट 2 • ଗେଟ୍ 2 • நுழைவு 2</div>
+      </div>
+
+      <div class="main-grid">
+        <div class="qr-box">
+          <img id="qrImg" alt="Scan QR Code for YatraVaani" src="" />
+          <div class="qr-cta">📱 SCAN WITH CAMERA</div>
+          <div style="font-size:13px;font-weight:700;color:#334155;margin-top:2px;">No Download • Works on Any Browser</div>
+          <div class="qr-url" id="qrUrlText">http://localhost:8000/?loc=ghat_gate_2</div>
+        </div>
+
+        <div class="steps-box">
+          <div class="step-card">
+            <strong>1. Scan This QR Code</strong>
+            <span>Automatically detects your exact gate/ghat—no typing or GPS needed.</span>
+          </div>
+          <div class="step-card">
+            <strong>2. Tap Your Language</strong>
+            <span>Buttons appear in your own script and speak aloud.</span>
+          </div>
+          <div class="step-card">
+            <strong>3. Hold Mic &amp; Speak (or Tap Icons)</strong>
+            <span>Ask about toilets, water, medical camp, shuttles, or timings.</span>
+          </div>
+          <div class="step-card">
+            <strong>4. Instant Human Helpdesk</strong>
+            <span>Press the Red Emergency button anytime to connect to an officer.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lang-banner">
+        <div class="title">Speak or Listen in 5 Languages</div>
+        <div class="lang-pills">
+          <span class="pill">తెలుగు (Telugu)</span>
+          <span class="pill">हिन्दी (Hindi)</span>
+          <span class="pill">ଓଡ଼ିଆ (Odia)</span>
+          <span class="pill">தமிழ் (Tamil)</span>
+          <span class="pill">English</span>
+        </div>
+      </div>
+
+      <div class="icons-grid">
+        <div class="icon-tile"><span class="emoji">🕒</span><span class="lbl">Ghat Timings</span></div>
+        <div class="icon-tile"><span class="emoji">🚻</span><span class="lbl">Toilets</span></div>
+        <div class="icon-tile"><span class="emoji">💧</span><span class="lbl">Drinking Water</span></div>
+        <div class="icon-tile"><span class="emoji">🏥</span><span class="lbl">Medical &amp; SOS</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="fallback-bar">
+        <div class="call-box">
+          <div class="small">📞 Basic Phone? Call Toll-Free (No Internet)</div>
+          <div class="big">1800-425-2027</div>
+        </div>
+        <div class="wa-box">
+          <div class="small">💬 WhatsApp Voice Note Helpline</div>
+          <div class="big">+91 90000 20270</div>
+        </div>
+      </div>
+      <div class="footer">
+        <span><strong>Verified Official Source:</strong> Pushkaralu Control Room</span>
+        <span>Poster ID: <strong id="posterId">QR-GHAT-G2</strong> • Tamper-Check Audio Enabled</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LOCATIONS = {
+      ghat_gate_2: {
+        title: "📍 YOU ARE AT: GODAVARI PUSHKAR GHAT — GATE 2",
+        sub: "గేట్ 2 (గోదావరి ఘాట్) • गेट 2 • ଗେଟ୍ 2 • நுழைவு 2",
+        id: "QR-GHAT-G2"
+      },
+      bus_stand: {
+        title: "📍 YOU ARE AT: CENTRAL BUS STAND — BAY 1",
+        sub: "బస్ స్టాండ్ బే 1 • बस स्टैंड बे 1 • ବସ୍ ଷ୍ଟାଣ୍ଡ ବେ 1 • பேருந்து நிலையம் 1",
+        id: "QR-BUS-B1"
+      },
+      railway_station: {
+        title: "📍 YOU ARE AT: RAILWAY STATION — EAST GATE",
+        sub: "రైల్వే స్టేషన్ తూర్పు గేట్ • रेलवे स्टेशन पूर्वी गेट • ରେଳ ଷ୍ଟେସନ • ரயில் நிலையம்",
+        id: "QR-RAIL-E1"
+      },
+      kotilingala_ghat: {
+        title: "📍 YOU ARE AT: KOTI LINGALA GHAT (GHAT 4)",
+        sub: "కోటి లింగాల ఘాట్ 4 • कोटि लिंगाला घाट 4 • କୋଟି ଲିଙ୍ଗାଲା ଘାଟ 4 • கோடி லிங்காலா படித்துறை 4",
+        id: "QR-KOTILINGALA-G4"
+      }
+    };
+
+    function updatePoster() {
+      const loc = document.getElementById("locSelect").value;
+      const host = document.getElementById("hostInput").value.replace(/\/$/, "");
+      const targetUrl = `${host}/?loc=${loc}`;
+      const info = LOCATIONS[loc];
+      document.getElementById("locTitle").textContent = info.title;
+      document.getElementById("locSub").textContent = info.sub;
+      document.getElementById("posterId").textContent = info.id;
+      document.getElementById("qrUrlText").textContent = targetUrl;
+      document.getElementById("testLink").href = targetUrl;
+      const qrApiBase = window.location.protocol.startsWith("http") ? "" : host;
+      document.getElementById("qrImg").src = `${qrApiBase}/api/qr?loc=${encodeURIComponent(loc)}&base=${encodeURIComponent(host)}&t=${Date.now()}`;
+    }
+
+    let userEditedUrl = false;
+    let forceLocalWifi = new URLSearchParams(window.location.search).get("offline") === "1";
+    let lastKnownUrl = "";
+    let lastCfg = null;
+    document.getElementById("hostInput").addEventListener("input", () => { userEditedUrl = true; });
+
+    function toggleOfflineWifiMode() {
+      forceLocalWifi = !forceLocalWifi;
+      userEditedUrl = false;
+      lastKnownUrl = "";
+      const btn = document.getElementById("btnWifiToggle");
+      if (btn) {
+        btn.textContent = forceLocalWifi ? "🌍 Switch to Public HTTPS" : "📶 Use Offline Wi-Fi QR";
+        btn.style.background = forceLocalWifi ? "#1565c0" : "#065f46";
+      }
+      if (lastCfg) applyPosterConfig(lastCfg);
+    }
+
+    function applyPosterConfig(cfg) {
+      lastCfg = cfg;
+      const statusEl = document.getElementById("tunnelStatus");
+      if (cfg.offline_mode) forceLocalWifi = true;
+      const useWifi = forceLocalWifi || !cfg.public_url;
+      const nextUrl = useWifi ? (cfg.lan_url || "http://localhost:8000") : cfg.public_url;
+      if (!userEditedUrl && nextUrl !== lastKnownUrl) {
+        lastKnownUrl = nextUrl;
+        document.getElementById("hostInput").value = nextUrl;
+        updatePoster();
+      }
+      const btn = document.getElementById("btnWifiToggle");
+      if (btn) {
+        btn.textContent = forceLocalWifi ? "🌍 Switch to Public HTTPS" : "📶 Use Offline Wi-Fi QR";
+        btn.style.background = forceLocalWifi ? "#1565c0" : "#065f46";
+      }
+      if (!useWifi && cfg.public_url) {
+        document.getElementById("qrImg").style.opacity = "1";
+        statusEl.innerHTML = `🌍 <strong style="color:#065f46;">Public HTTPS Live!</strong> Scan on any 4G/5G phone (or click <em>Use Offline Wi-Fi QR</em> for zero-internet hotspot mode).`;
+      } else if (!forceLocalWifi && cfg.tunnel_status === "connecting") {
+        document.getElementById("qrImg").style.opacity = "0.65";
+        statusEl.innerHTML = `⏳ <strong>Connecting Public HTTPS Tunnel...</strong> Wait 5-10s (or click <em>Use Offline Wi-Fi QR</em> for zero-internet mode).`;
+      } else {
+        document.getElementById("qrImg").style.opacity = "1";
+        const allLan = (cfg.lan_urls && cfg.lan_urls.length) ? cfg.lan_urls.join(" | ") : (cfg.lan_url || "http://localhost:8000");
+        statusEl.innerHTML = `📶 <strong style="color:#065f46;">Offline Local Gate Wi-Fi Mode (Zero Internet Needed!):</strong> Connect phone to laptop Wi-Fi/Hotspot &amp; scan QR → <code>${allLan}</code>`;
+      }
+    }
+
+    async function initPoster() {
+      try {
+        if (window.location.protocol.startsWith("http")) {
+          const res = await fetch("/api/config");
+          const cfg = await res.json();
+          applyPosterConfig(cfg);
+          setTimeout(initPoster, cfg.public_url || forceLocalWifi ? 5000 : 2000);
+          return;
+        }
+      } catch (e) {
+        document.getElementById("qrImg").style.opacity = "0.25";
+        document.getElementById("tunnelStatus").innerHTML =
+          `🔴 <strong style="color:#b91c1c;">Server Stopped!</strong> Double-click <code>run_demo.bat</code> or <code>run_offline_wifi.bat</code>, then refresh.`;
+        setTimeout(initPoster, 3000);
+        return;
+      }
+      updatePoster();
+    }
+    initPoster();
+  </script>
+</body>
+</html>

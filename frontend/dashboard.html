@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YatraVaani — Human Helpdesk &amp; Admin Control</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .topbar {
+      background: #0f2942;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar h1 { font-size: 20px; font-weight: 800; }
+    .nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin-left: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.12);
+      padding: 6px 12px;
+      border-radius: 16px;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(15, 41, 66, 0.06);
+      border-top: 4px solid #1565c0;
+    }
+    .kpi.warn { border-top-color: #dc2626; }
+    .kpi.ok { border-top-color: #059669; }
+    .kpi .lbl { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .kpi .val { font-size: 28px; font-weight: 800; margin-top: 4px; color: #0f2942; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 0.95fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 12px rgba(15, 41, 66, 0.06);
+      margin-bottom: 18px;
+    }
+    .panel h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f2942;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ticket {
+      border: 1.5px solid #e2e8f0;
+      border-left: 6px solid #f59e0b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .ticket.high { border-left-color: #dc2626; background: #fef2f2; }
+    .ticket.resolved { border-left-color: #10b981; opacity: 0.7; background: #f0fdf4; }
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .pill.high { background: #dc2626; color: #fff; }
+    .pill.loc { background: #dbeafe; color: #1e40af; }
+    .pill.open { background: #fef3c7; color: #92400e; }
+    .pill.done { background: #d1fae5; color: #065f46; }
+    .ticket-q { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .ticket-en { font-size: 13px; color: #334155; margin-bottom: 8px; }
+    .resolve-btn {
+      background: #0f4c81;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .control-box {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 13px;
+      margin: 6px 0 10px;
+    }
+    .status-open { background: #dcfce7; color: #166534; }
+    .status-closed { background: #fee2e2; color: #991b1b; }
+    .toggle-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+      background: #d97706;
+    }
+    .bar-row {
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .bar-label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 3px; }
+    .bar-track { height: 8px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #1565c0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>🛡️ YatraVaani — Human Helpdesk &amp; Official Control Room</h1>
+    <div class="nav">
+      <a href="/?loc=ghat_gate_2">Pilgrim QR App</a>
+      <a href="/map">🗺️ Live Map</a>
+      <a href="/channels">WhatsApp &amp; Phone Sim</a>
+      <a href="/poster">Print QR Poster</a>
+      <a href="/docs" target="_blank">⚡ FastAPI Docs</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Live Incoming / Connected Helpdesk Call Banner -->
+    <div id="callBanner" style="display:none;background:#fef2f2;border:2px solid #dc2626;border-radius:14px;padding:14px 18px;margin-bottom:16px;box-shadow:0 4px 16px rgba(220,38,38,0.16);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div id="callBannerTitle" style="font-size:16px;font-weight:800;color:#b91c1c;">📞 INCOMING REAL-TIME PILGRIM CALL</div>
+          <div id="callBannerInfo" style="font-size:13px;color:#334155;margin-top:3px;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#0f172a;background:#fff;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;">
+            <input type="checkbox" id="autoAnswerEmergency" checked /> ⚡ Auto-Connect Emergencies
+          </label>
+          <button id="btnAnswerCall" onclick="answerLiveCall()" style="background:#16a34a;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px;">📞 Answer Real-Time Call</button>
+          <button onclick="endOperatorCall()" style="background:#dc2626;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px;">🔴 End &amp; Resolve</button>
+        </div>
+      </div>
+      <div id="callLiveBridge" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid #fecaca;">
+        <div id="opCallFeed" style="max-height:110px;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;font-size:12px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="opReplyInput" placeholder="Type or speak guidance (spoken aloud to pilgrim in real time)..." style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" onkeydown="if(event.key==='Enter') sendOperatorMsg()" />
+          <button onclick="speakOperatorMic()" style="background:#0f4c81;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;">🎙️ Speak</button>
+          <button onclick="sendOperatorMsg()" style="background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;">Send Voice</button>
+        </div>
+        <audio id="opRemoteAudio" autoplay playsinline></audio>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="lbl">Total Pilgrim Queries</div>
+        <div class="val" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi ok">
+        <div class="lbl">Verified Auto-Answered</div>
+        <div class="val" id="kpiAuto">0</div>
+      </div>
+      <div class="kpi warn">
+        <div class="lbl">Open Helpdesk Handovers</div>
+        <div class="val" id="kpiOpen">0</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Ghat Gate 2 Live Status</div>
+        <div class="val" id="kpiGhat" style="font-size:20px;">OPEN</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>
+          <span>🙋 Live Human Handover Queue</span>
+          <span style="font-size:12px;color:#64748b;font-weight:600;">Auto-refreshes every 2s</span>
+        </h2>
+        <div id="ticketsList"></div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2>⚡ Official Live Override (Single Source of Truth)</h2>
+          <div class="control-box">
+            <div style="font-weight:700;font-size:14px;">Godavari Pushkar Ghat — Gate 2</div>
+            <div id="ghatBadge" class="status-badge status-open">● OPEN FOR PILGRIMS (4:00 AM – 9:30 PM)</div>
+            <p style="font-size:12px;color:#475569;margin-bottom:10px;">
+              Toggling this immediately updates answers across QR Web, WhatsApp, and Phone IVR in all 5 languages.
+            </p>
+            <button class="toggle-btn" id="toggleBtn" onclick="toggleGhat()">Toggle Ghat Closure (Demo Crowd Alert)</button>
+          </div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Live Crowd Feed (Ghat 1–5) — Updates Fastest-Bath Advice</div>
+          <div id="ghatCrowdList"></div>
+        </div>
+
+        <div class="panel">
+          <h2>📢 Volunteer Live Broadcast (Heard on QR Scan)</h2>
+          <p style="font-size:12px;color:#475569;margin-bottom:8px;">
+            One volunteer on-site posts an update here — anyone scanning a QR code sees and hears it immediately.
+          </p>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <select id="updLoc" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+              <option value="all">All QR Locations</option>
+              <option value="ghat_gate_2">Ghat Gate 2</option>
+              <option value="kotilingala_ghat">Kotilingala Ghat (Ghat 4)</option>
+              <option value="bus_stand">Bus Stand</option>
+              <option value="railway_station">Railway Station</option>
+            </select>
+            <input id="updBy" value="Volunteer - Gate 2" style="flex:1;padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;" />
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="updMsg" placeholder="Type live field update..." style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" />
+            <button onclick="postLiveUpdate()" style="background:#1565c0;color:#fff;border:none;padding:8px 12px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px;">Broadcast</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button onclick="presetUpdate('food')" style="font-size:11px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;">Preset: Free Food Open</button>
+            <button onclick="presetUpdate('crowd')" style="font-size:11px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;cursor:pointer;">Preset: Gate 2 Heavy → Ghat 4</button>
+            <button onclick="clearUpdates()" style="font-size:11px;padding:4px 8px;border:1px solid #fecaca;border-radius:6px;background:#fef2f2;color:#b91c1c;cursor:pointer;">Clear All</button>
+          </div>
+          <div id="liveUpdatesBox" style="font-size:12px;color:#334155;"></div>
+        </div>
+
+        <div class="panel">
+          <h2>📊 Queries by Language &amp; Channel</h2>
+          <div id="langBars"></div>
+          <hr style="margin:12px 0;border:none;border-top:1px solid #e2e8f0;" />
+          <div id="channelBars"></div>
+        </div>
+
+        <div class="panel">
+          <h2>📞 Toll-Free IVR Call Logs (SQLite)</h2>
+          <div id="stackMetaBox" style="font-size:11px;color:#475569;margin-bottom:8px;">Loading FastAPI / Speech / Storage telemetry...</div>
+          <div id="ivrCallsBox" style="font-size:12px;color:#334155;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function refresh() {
+      const [tRes, aRes] = await Promise.all([
+        fetch("/api/helpdesk/tickets"),
+        fetch("/api/analytics")
+      ]);
+      const tData = await tRes.json();
+      const aData = await aRes.json();
+
+      document.getElementById("kpiTotal").textContent = aData.analytics.total_queries;
+      document.getElementById("kpiAuto").textContent = aData.analytics.auto_answered;
+      document.getElementById("kpiOpen").textContent = aData.open_tickets;
+
+      const isOpen = aData.ghat_gate_2_open;
+      document.getElementById("kpiGhat").textContent = isOpen ? "OPEN (Normal)" : "CLOSED (Alert)";
+      const badge = document.getElementById("ghatBadge");
+      const btn = document.getElementById("toggleBtn");
+      if (isOpen) {
+        badge.className = "status-badge status-open";
+        badge.textContent = "● OPEN FOR PILGRIMS (4:00 AM – 9:30 PM)";
+        btn.textContent = "Simulate Crowd Closure (Close Gate 2)";
+        btn.style.background = "#dc2626";
+      } else {
+        badge.className = "status-badge status-closed";
+        badge.textContent = "⚠ TEMPORARILY CLOSED — REDIRECT TO GATE 3";
+        btn.textContent = "Re-Open Gate 2 (Restore Normal Timings)";
+        btn.style.background = "#059669";
+      }
+
+      renderTickets(tData.tickets);
+      renderGhatCrowds(aData.ghats || []);
+      renderLiveUpdates(aData.live_updates || []);
+      renderBars("langBars", aData.analytics.by_language);
+      renderBars("channelBars", aData.analytics.by_channel);
+      pollIncomingCall();
+      loadIvrLogs();
+    }
+
+    async function loadIvrLogs() {
+      const metaEl = document.getElementById("stackMetaBox");
+      const boxEl = document.getElementById("ivrCallsBox");
+      if (!metaEl || !boxEl) return;
+      try {
+        const res = await fetch("/api/ivr/calls?limit=8");
+        if (!res.ok) return;
+        const data = await res.json();
+        const st = data.storage || {};
+        const sp = data.speech || {};
+        metaEl.innerHTML = `<strong>Backend:</strong> FastAPI • <strong>DB:</strong> ${st.engine || 'sqlite'} (${data.kb_entries_synced || 0} KB rows) • <strong>ASR:</strong> ${sp.asr_engine || 'Indic'} • <strong>TTS:</strong> ${sp.tts_engine || 'Indic TTS'}`;
+        const calls = data.calls || [];
+        if (!calls.length) {
+          boxEl.innerHTML = "<div style='color:#64748b;'>No IVR calls recorded yet. Open <strong>WhatsApp &amp; Phone Sim</strong> and tap 📞 Call!</div>";
+          return;
+        }
+        boxEl.innerHTML = calls.map(c => `
+          <div style="border-bottom:1px solid #e2e8f0;padding:5px 0;display:flex;justify-content:space-between;gap:6px;">
+            <span><strong>${c.call_id}</strong> (${(c.selected_lang || 'en').toUpperCase()}) • ${c.channel}</span>
+            <span style="font-size:11px;color:#0f766e;font-weight:700;">${c.turn_count} turns • ${c.status}</span>
+          </div>
+        `).join("");
+      } catch (e) {}
+    }
+
+    let activeCallId = "";
+    let opPeer = null;
+    let opStream = null;
+    let opSeenMsgIds = new Set();
+    let opAppliedAnswer = false;
+    let opCandCount = 0;
+    let opAutoAnsweredId = "";
+
+    function speakOperatorAlert(text) {
+      try {
+        if ("speechSynthesis" in window && text) {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-IN";
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function playRingChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 660;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch (e) {}
+    }
+
+    async function pollIncomingCall() {
+      try {
+        const url = activeCallId ? `/api/call/state?ticket_id=${encodeURIComponent(activeCallId)}` : "/api/call/state";
+        const res = await fetch(url);
+        const data = await res.json();
+        const call = activeCallId ? data.call : data.active_call;
+        const banner = document.getElementById("callBanner");
+
+        if (!call || call.status === "ended") {
+          if (activeCallId && call && call.status === "ended") {
+            cleanupOperatorCall();
+          }
+          banner.style.display = "none";
+          return;
+        }
+
+        activeCallId = call.ticket_id;
+        banner.style.display = "block";
+        document.getElementById("callBannerInfo").innerHTML =
+          `<strong>${call.ticket_id}</strong> • 📍 ${call.location_name} • ${call.language_name}<br>"${call.query}" — <em>${call.english_summary}</em>`;
+
+        if (call.status === "ringing") {
+          playRingChime();
+          const autoChk = document.getElementById("autoAnswerEmergency");
+          const isEmergency = call.priority === "HIGH" || (call.reason && call.reason.toLowerCase().includes("emergency"));
+          if (autoChk && autoChk.checked && isEmergency && opAutoAnsweredId !== call.ticket_id) {
+            opAutoAnsweredId = call.ticket_id;
+            speakOperatorAlert(`Emergency call connected from ${call.location_name}. Pilgrim says: ${call.english_summary}`);
+            await answerLiveCall();
+            return;
+          }
+        }
+
+        if (call.status === "connected") {
+          banner.style.background = "#f0fdf4";
+          banner.style.borderColor = "#16a34a";
+          document.getElementById("callBannerTitle").style.color = "#166534";
+          document.getElementById("callBannerTitle").textContent = "🟢 LIVE CALL CONNECTED — SPEAKING WITH PILGRIM";
+          document.getElementById("btnAnswerCall").style.display = "none";
+          document.getElementById("callLiveBridge").style.display = "block";
+          if (call.offer && !opPeer) {
+            await attachOperatorWebRTC(call);
+          }
+        } else {
+          banner.style.background = "#fef2f2";
+          banner.style.borderColor = "#dc2626";
+          document.getElementById("callBannerTitle").style.color = "#b91c1c";
+          document.getElementById("callBannerTitle").textContent =
+            call.priority === "HIGH" ? "🚨 INCOMING EMERGENCY REAL-TIME CALL" : "📞 INCOMING REAL-TIME PILGRIM CALL";
+          document.getElementById("btnAnswerCall").style.display = "inline-block";
+          document.getElementById("callLiveBridge").style.display = "none";
+        }
+
+        const feed = document.getElementById("opCallFeed");
+        if (call.live_messages && call.live_messages.length) {
+          feed.innerHTML = call.live_messages.map(m =>
+            `<div><strong>${m.sender === 'operator' ? '🛡️ You' : '🙏 Pilgrim'} (${m.time}):</strong> ${m.text}</div>`
+          ).join("");
+          feed.scrollTop = feed.scrollHeight;
+          call.live_messages.forEach(m => {
+            if (!opSeenMsgIds.has(m.id)) {
+              opSeenMsgIds.add(m.id);
+              if (m.sender === "pilgrim") {
+                speakOperatorAlert(`Pilgrim says: ${m.text}`);
+              }
+            }
+          });
+        }
+
+        if (opPeer && call.caller_candidates && call.caller_candidates.length > opCandCount) {
+          for (let i = opCandCount; i < call.caller_candidates.length; i++) {
+            try { await opPeer.addIceCandidate(call.caller_candidates[i]); } catch (e) {}
+          }
+          opCandCount = call.caller_candidates.length;
+        }
+      } catch (e) {}
+    }
+
+    async function attachOperatorWebRTC(call) {
+      if (opPeer || !call || !call.offer || !window.RTCPeerConnection) return;
+      try {
+        opPeer = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+        opPeer.ontrack = ev => {
+          const audioEl = document.getElementById("opRemoteAudio");
+          if (audioEl && ev.streams[0]) audioEl.srcObject = ev.streams[0];
+        };
+        opPeer.onicecandidate = ev => {
+          if (ev.candidate && activeCallId) {
+            fetch("/api/call/signal", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ticket_id: activeCallId, action: "candidate", role: "callee", candidate: ev.candidate })
+            });
+          }
+        };
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            opStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            opStream.getTracks().forEach(t => opPeer.addTrack(t, opStream));
+          } catch (e) {}
+        }
+        await opPeer.setRemoteDescription(call.offer);
+        const ans = await opPeer.createAnswer();
+        await opPeer.setLocalDescription(ans);
+        await fetch("/api/call/signal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ticket_id: activeCallId, action: "answer", sdp: opPeer.localDescription })
+        });
+      } catch (e) {}
+    }
+
+    async function answerLiveCall() {
+      if (!activeCallId) return;
+      await fetch("/api/call/signal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket_id: activeCallId, action: "accept" })
+      });
+
+      try {
+        const stateRes = await fetch(`/api/call/state?ticket_id=${encodeURIComponent(activeCallId)}`);
+        const stateData = await stateRes.json();
+        await attachOperatorWebRTC(stateData.call);
+      } catch (e) {}
+      pollIncomingCall();
+    }
+
+    async function sendOperatorMsg() {
+      const inp = document.getElementById("opReplyInput");
+      const text = inp.value.trim();
+      if (!text || !activeCallId) return;
+      inp.value = "";
+      await fetch("/api/call/signal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket_id: activeCallId, action: "say", sender: "operator", text })
+      });
+      pollIncomingCall();
+    }
+
+    function speakOperatorMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("Use Chrome/Edge for mic dictation or type in the box."); return; }
+      const r = new SR();
+      r.lang = "en-IN";
+      r.onresult = e => {
+        document.getElementById("opReplyInput").value = e.results[0][0].transcript;
+        sendOperatorMsg();
+      };
+      r.start();
+    }
+
+    function cleanupOperatorCall() {
+      if (opPeer) { try { opPeer.close(); } catch (e) {} opPeer = null; }
+      if (opStream) { opStream.getTracks().forEach(t => t.stop()); opStream = null; }
+      activeCallId = "";
+      opSeenMsgIds = new Set();
+      opCandCount = 0;
+    }
+
+    async function endOperatorCall() {
+      if (!activeCallId) return;
+      const tid = activeCallId;
+      cleanupOperatorCall();
+      await fetch("/api/call/signal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket_id: tid, action: "end", resolve: true })
+      });
+      refresh();
+    }
+
+    function renderLiveUpdates(list) {
+      const box = document.getElementById("liveUpdatesBox");
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = "<span style='color:#64748b;'>No active live announcements.</span>";
+        return;
+      }
+      box.innerHTML = list.slice(0, 3).map(u => `
+        <div style="background:#eff6ff;border-left:4px solid #1d4ed8;padding:6px 8px;border-radius:4px;margin-bottom:6px;">
+          <strong>${u.created_at} • ${u.posted_by} (${u.location_id}):</strong><br>${u.messages.en}
+        </div>
+      `).join("");
+    }
+
+    async function postLiveUpdate(messagesObj) {
+      const message = document.getElementById("updMsg").value.trim();
+      if (!message && !messagesObj) return;
+      await fetch("/api/admin/live-update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: message || (messagesObj && messagesObj.en) || "",
+          messages: messagesObj || undefined,
+          location_id: document.getElementById("updLoc").value,
+          posted_by: document.getElementById("updBy").value.trim() || "Field Volunteer"
+        })
+      });
+      document.getElementById("updMsg").value = "";
+      refresh();
+    }
+
+    function presetUpdate(kind) {
+      const PRESETS = {
+        food: {
+          en: "Live Update: Free Annadanam meal counter is now open 60 meters north of Gate 2.",
+          te: "లైవ్ అప్‌డేట్: గేట్ 2 కు ఉత్తరం వైపు 60 మీటర్ల దూరంలో ఉచిత అన్నదానం ప్రారంభమైంది.",
+          hi: "लाइव अपडेट: गेट 2 के उत्तर में 60 मीटर दूर मुफ़्त अन्नदान भोजन काउंटर शुरू हो गया है।",
+          or: "ଲାଇଭ୍ ଅପଡେଟ୍: ଗେଟ୍ 2 ର ଉତ୍ତରରେ 60 ମିଟର ଦୂରରେ ମାଗଣା ଅନ୍ନଦାନ ଆରମ୍ଭ ହୋଇଛି।",
+          ta: "நேரடி தகவல்: நுழைவு 2 வடக்கே 60 மீட்டரில் இலவச அன்னதானம் தொடங்கப்பட்டுள்ளது."
+        },
+        crowd: {
+          en: "Live Alert: Gate 2 is crowded right now. Walk 450m south to Ghat 4 for a 5-minute fast bath.",
+          te: "లైవ్ హెచ్చరిక: ప్రస్తుతం గేట్ 2 రద్దీగా ఉంది. 5 నిమిషాల్లో స్నానం కోసం దక్షిణం వైపు 450 మీటర్లు నడిచి ఘాట్ 4 కు వెళ్ళండి.",
+          hi: "लाइव सूचना: अभी गेट 2 पर भीड़ अधिक है। 5 मिनट में स्नान के लिए 450 मीटर दक्षिण की ओर घाट 4 जाएं।",
+          or: "ଲାଇଭ୍ ସୂଚନା: ଏବେ ଗେଟ୍ 2 ରେ ଭିଡ଼ ଅଛି। 5 ମିନିଟରେ ସ୍ନାନ ପାଇଁ 450 ମିଟର ଦକ୍ଷିଣରେ ଘାଟ 4 କୁ ଯାଆନ୍ତୁ।",
+          ta: "நேரடி எச்சரிக்கை: நுழைவு 2 இல் கூட்டம் அதிகம். 5 நிமிடத்தில் நீராட 450 மீட்டர் தெற்கே படித்துறை 4 க்குச் செல்லவும்."
+        }
+      };
+      postLiveUpdate(PRESETS[kind]);
+    }
+
+    async function clearUpdates() {
+      await fetch("/api/admin/clear-live-updates", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      refresh();
+    }
+
+    function renderGhatCrowds(ghats) {
+      const box = document.getElementById("ghatCrowdList");
+      if (!box) return;
+      box.innerHTML = ghats.map(g => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:12px;">
+          <span><strong>Ghat ${g.number}</strong> (${g.crowd_level}, ~${g.wait_mins}m)</span>
+          <span style="display:flex;gap:4px;">
+            <button onclick="setCrowd(${g.number},'Low')" style="padding:2px 6px;border:1px solid #16a34a;background:#dcfce7;border-radius:4px;cursor:pointer;font-size:11px;">Low</button>
+            <button onclick="setCrowd(${g.number},'Moderate')" style="padding:2px 6px;border:1px solid #d97706;background:#fef3c7;border-radius:4px;cursor:pointer;font-size:11px;">Mod</button>
+            <button onclick="setCrowd(${g.number},'Heavy')" style="padding:2px 6px;border:1px solid #dc2626;background:#fee2e2;border-radius:4px;cursor:pointer;font-size:11px;">Heavy</button>
+          </span>
+        </div>
+      `).join("");
+    }
+
+    async function setCrowd(num, level) {
+      await fetch("/api/admin/set-ghat-crowd", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ number: num, crowd_level: level })
+      });
+      refresh();
+    }
+
+    function renderTickets(tickets) {
+      const box = document.getElementById("ticketsList");
+      if (!tickets.length) {
+        box.innerHTML = "<p style='color:#64748b;font-size:14px;'>No handover tickets yet.</p>";
+        return;
+      }
+      box.innerHTML = tickets.map(t => `
+        <div class="ticket ${t.priority === 'HIGH' ? 'high' : ''} ${t.status === 'resolved' ? 'resolved' : ''}">
+          <div class="ticket-top">
+            <span><strong>${t.id}</strong> • ${t.created_at} • ${t.channel}</span>
+            <span>
+              <span class="pill loc">📍 ${t.location_name}</span>
+              <span class="pill">${t.language_name}</span>
+              <span class="pill ${t.priority === 'HIGH' ? 'high' : ''}">${t.priority}</span>
+              <span class="pill ${t.status === 'open' ? 'open' : 'done'}">${t.status.toUpperCase()}</span>
+            </span>
+          </div>
+          <div class="ticket-q">"${t.query}"</div>
+          <div class="ticket-en">${t.english_summary} <br><strong>Trigger:</strong> ${t.reason}</div>
+          ${t.status === 'open'
+            ? `<button class="resolve-btn" onclick="resolveTicket('${t.id}')">✔ Dispatch Volunteer &amp; Mark Resolved</button>`
+            : `<div style="font-size:12px;color:#065f46;font-weight:700;">✔ Resolved: ${t.operator_reply}</div>`
+          }
+        </div>
+      `).join("");
+    }
+
+    function renderBars(elId, obj) {
+      const total = Object.values(obj).reduce((a, b) => a + b, 0) || 1;
+      document.getElementById(elId).innerHTML = Object.entries(obj).map(([k, v]) => `
+        <div class="bar-row">
+          <div class="bar-label"><span>${k.toUpperCase()}</span><span>${v}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v / total * 100)}%"></div></div>
+        </div>
+      `).join("");
+    }
+
+    async function toggleGhat() {
+      await fetch("/api/admin/toggle-ghat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      });
+      refresh();
+    }
+
+    async function resolveTicket(id) {
+      await fetch("/api/helpdesk/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket_id: id, operator_reply: "Volunteer contacted pilgrim and guided to help point." })
+      });
+      refresh();
+    }
+
+    refresh();
+    setInterval(refresh, 2000);
+    setInterval(pollIncomingCall, 1000);
+  </script>
+</body>
+</html>

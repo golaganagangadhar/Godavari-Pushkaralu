@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YatraVaani — Unified Hackathon Demo Frame</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: "Segoe UI", system-ui, sans-serif; background: #0b192c; color: #fff; overflow: hidden; }
+    .header {
+      height: 54px;
+      background: #0f2942;
+      border-bottom: 2px solid #f59e0b;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      background: #f59e0b; color: #0f172a; font-size: 11px; font-weight: 800;
+      padding: 2px 8px; border-radius: 10px; text-transform: uppercase;
+    }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: #1e3a5f; color: #e2e8f0; border: 1px solid #3b82f6;
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
+    .btn.gold { background: #d97706; color: #fff; border-color: #fbbf24; }
+
+    .workspace {
+      height: calc(100vh - 54px);
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 10px;
+      padding: 10px;
+    }
+    .workspace.three-col {
+      grid-template-columns: 400px 460px 1fr;
+    }
+    @media (max-width: 1100px) {
+      .workspace, .workspace.three-col { grid-template-columns: 1fr 1fr; }
+    }
+
+    .pane {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 2px solid #1e3a5f;
+    }
+    .pane-bar {
+      background: #162e49;
+      color: #f8fafc;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-group { display: flex; gap: 4px; }
+    .tab {
+      background: rgba(255,255,255,0.12);
+      color: #cbd5e1;
+      border: none;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: #f59e0b; color: #0f172a; }
+    .open-ext { color: #93c5fd; text-decoration: none; font-size: 11px; }
+    iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #fff;
+    }
+    .mid-pane { display: none; }
+    .workspace.three-col .mid-pane { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">
+      🙏 YatraVaani <span class="badge">One-Frame Live Demo</span>
+      <span style="font-size:12px;font-weight:500;color:#cbd5e1;">3 Doors → 1 Verified Backend → Live Helpdesk</span>
+    </div>
+    <div class="controls">
+      <button class="btn" id="mode2" onclick="setLayout(2)">2-Pane View (Clean)</button>
+      <button class="btn active" id="mode3" onclick="setLayout(3)">3-Pane View (All 3 Sites)</button>
+      <button class="btn gold" onclick="reloadAll()">↻ Sync All Frames</button>
+    </div>
+  </div>
+
+  <div class="workspace three-col" id="workspace">
+    <!-- Left Pane: Pilgrim Door -->
+    <div class="pane">
+      <div class="pane-bar">
+        <span>📱 Pilgrim Door</span>
+        <div class="tab-group">
+          <button class="tab active" id="t-qr" onclick="switchLeft('/?loc=ghat_gate_2', 't-qr')">QR Voice App</button>
+          <button class="tab" id="t-map" onclick="switchLeft('/map', 't-map')">Live Map</button>
+          <button class="tab" id="t-ch" onclick="switchLeft('/channels', 't-ch')">WhatsApp &amp; IVR</button>
+          <button class="tab" id="t-po" onclick="switchLeft('/poster', 't-po')">QR Poster</button>
+        </div>
+      </div>
+      <iframe id="leftFrame" src="/?loc=ghat_gate_2" allow="microphone *; autoplay *"></iframe>
+    </div>
+
+    <!-- Optional Middle Pane (Visible in 3-Pane Mode) -->
+    <div class="pane mid-pane">
+      <div class="pane-bar">
+        <span>💬 WhatsApp Bot &amp; 📞 Phone Call IVR</span>
+        <a class="open-ext" href="/channels" target="_blank">Open Tab ↗</a>
+      </div>
+      <iframe id="midFrame" src="/channels" allow="microphone *; autoplay *"></iframe>
+    </div>
+
+    <!-- Right Pane: Live Helpdesk & Admin -->
+    <div class="pane">
+      <div class="pane-bar">
+        <span>🛡️ Official Helpdesk Queue &amp; Live Control Room (Auto-Syncs Every 2s)</span>
+        <a class="open-ext" href="/dashboard" target="_blank">Open Tab ↗</a>
+      </div>
+      <iframe id="rightFrame" src="/dashboard"></iframe>
+    </div>
+  </div>
+
+  <script>
+    function switchLeft(url, tabId) {
+      document.getElementById("leftFrame").src = url;
+      ["t-qr", "t-map", "t-ch", "t-po"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === tabId);
+      });
+    }
+
+    function setLayout(cols) {
+      const ws = document.getElementById("workspace");
+      const b2 = document.getElementById("mode2");
+      const b3 = document.getElementById("mode3");
+      if (cols === 3) {
+        ws.classList.add("three-col");
+        b3.classList.add("active");
+        b2.classList.remove("active");
+        switchLeft("/?loc=ghat_gate_2", "t-qr");
+      } else {
+        ws.classList.remove("three-col");
+        b2.classList.add("active");
+        b3.classList.remove("active");
+      }
+    }
+
+    function reloadAll() {
+      ["leftFrame", "midFrame", "rightFrame"].forEach(id => {
+        const f = document.getElementById(id);
+        if (f && f.src) f.src = f.src;
+      });
+    }
+  </script>
+</body>
+</html>

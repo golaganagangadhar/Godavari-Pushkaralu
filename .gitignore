@@ -1,0 +1,7 @@
+# Python & Runtime Artifacts
+__pycache__/
+*.py[cod]
+*.tmp
+.env
+data/yatravaani.db
+data/runtime_state.json

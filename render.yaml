@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: yatravaani-pilgrim-assistant
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: python backend/fastapi_app.py
+    envVars:
+      - key: YATRA_NO_TUNNEL
+        value: "1"

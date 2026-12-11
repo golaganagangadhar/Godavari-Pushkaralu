@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YatraVaani — Pilgrim Voice Assistant</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --blue: #1565c0;
+      --saffron: #ff9800;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --red: #dc2626;
+      --green: #047857;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .brand { font-size: 19px; font-weight: 800; letter-spacing: 0.3px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.14);
+      padding: 5px 10px;
+      border-radius: 16px;
+    }
+    .nav-links a:hover { background: rgba(255,255,255,0.26); color: #fff; }
+    .wrap {
+      max-width: 540px;
+      margin: 14px auto;
+      padding: 0 12px 28px;
+    }
+    .loc-banner {
+      background: #fff7ed;
+      border: 2px solid var(--saffron);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .loc-text { font-weight: 800; font-size: 14px; color: #9a3412; }
+    .loc-select {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #fdba74;
+      background: #fff;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 41, 66, 0.08);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .lang-btn {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--navy);
+      transition: all 0.15s;
+    }
+    .lang-btn small { display: block; font-size: 11px; font-weight: 600; color: #64748b; }
+    .lang-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .lang-btn.active small { color: #dbeafe; }
+
+    .mic-zone {
+      text-align: center;
+      padding: 10px 0 6px;
+    }
+    .mic-btn {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      border: 6px solid #bfdbfe;
+      background: linear-gradient(135deg, #1d4ed8, #0f4c81);
+      color: #fff;
+      font-size: 40px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(21, 101, 192, 0.35);
+      transition: transform 0.15s;
+    }
+    .mic-btn.listening {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border-color: #fecaca;
+      transform: scale(1.06);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .mic-hint {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .text-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .text-row input {
+      flex: 1;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .text-row button {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .pic-btn {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .pic-btn:hover { background: #eff6ff; border-color: var(--blue); }
+    .pic-btn .ico { font-size: 26px; display: block; margin-bottom: 4px; }
+    .pic-btn .lbl { font-size: 12px; font-weight: 700; color: #1e293b; }
+
+    .answer-card {
+      border-left: 6px solid var(--green);
+      display: none;
+    }
+    .answer-card.handover { border-left-color: var(--red); background: #fef2f2; }
+    .answer-card.alert-mode { border-left-color: #d97706; background: #fffbeb; }
+    .answer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .badge-verified {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .badge-handover {
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .answer-body {
+      font-size: 19px;
+      line-height: 1.5;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .answer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-speak { background: #dbeafe; color: #1e40af; }
+    .btn-map { background: #dcfce7; color: #166534; }
+    .meta-box {
+      font-size: 12px;
+      color: #475569;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+      line-height: 1.5;
+    }
+
+    .sos-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.3);
+      margin-bottom: 10px;
+    }
+    .privacy-note {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      padding: 0 8px;
+    }
+    .sample-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .chip {
+      font-size: 11px;
+      background: #e2e8f0;
+      border: none;
+      border-radius: 12px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">🙏 YatraVaani</div>
+    <div class="nav-links">
+      <a href="/map">🗺️ Live Map</a>
+      <a href="/channels">WhatsApp &amp; Phone Sim</a>
+      <a href="/dashboard">Helpdesk &amp; Admin</a>
+      <a href="/poster">Print QR Poster</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="loc-banner">
+      <div class="loc-text" id="locDisplay">📍 Godavari Pushkar Ghat - Gate 2</div>
+      <select class="loc-select" id="locSelect" onchange="changeLocation()">
+        <option value="ghat_gate_2">QR: Ghat Gate 2</option>
+        <option value="kotilingala_ghat">QR: Kotilingala Ghat (4)</option>
+        <option value="bus_stand">QR: Bus Stand</option>
+        <option value="railway_station">QR: Railway Station</option>
+      </select>
+    </div>
+
+    <div id="offlineBanner" style="display:none;background:#fef3c7;border:2px solid #d97706;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#78350f;font-weight:700;">
+      📵 Zero-Signal / Offline Mode Active — Answering from cached official data.
+      <a href="tel:18004252027" style="display:inline-block;margin-left:6px;background:#0f2942;color:#ffd54f;padding:3px 9px;border-radius:8px;text-decoration:none;font-size:11px;">📞 Call 1800-425-2027</a>
+    </div>
+
+    <div id="micPermCard" style="display:none;background:#eff6ff;border:2px solid #1d4ed8;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <div id="micPermTitle" style="font-size:13.5px;font-weight:800;color:#1e3a8a;">🎙️ Allow Microphone to Speak in Your Language</div>
+          <div id="micPermSub" style="font-size:12px;color:#334155;margin-top:2px;">Tap Allow once so YatraVaani can hear your voice directly.</div>
+        </div>
+        <button id="btnAllowMic" onclick="requestMicrophoneAccess(true)" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">🎙️ Allow Microphone</button>
+      </div>
+    </div>
+
+    <div class="card" id="liveAlertCard" style="display:none;background:#eff6ff;border:2px solid #2563eb;padding:12px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <strong id="liveUpdateTitle" style="font-size:12px;color:#1d4ed8;text-transform:uppercase;">📢 Live Volunteer Update</strong>
+        <button id="btnHearUpdate" class="btn-sm btn-speak" onclick="hearLatestUpdate()" style="padding:4px 10px;font-size:12px;">🔊 Hear Update</button>
+      </div>
+      <div id="liveAlertText" style="font-size:14px;font-weight:700;color:#0f172a;line-height:1.4;"></div>
+      <div id="liveAlertMeta" style="font-size:11px;color:#475569;margin-top:4px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" id="secLangTitle">1. Choose Language (or Speak — Auto Detects 5 Languages)</div>
+      <div class="lang-grid" id="langGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" id="secAskTitle">2. Ask by Voice or Type</div>
+      <div class="mic-zone">
+        <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Tap and Speak">🎙️</button>
+        <div class="mic-hint" id="micHint">Tap mic and speak in your language</div>
+      </div>
+      <div class="text-row">
+        <input type="text" id="queryInput" placeholder="Or type a question..." onkeydown="if(event.key==='Enter') askText()" />
+        <button id="btnAsk" onclick="askText()">Ask</button>
+      </div>
+      <div class="sample-chips">
+        <button class="chip" onclick="runDemoText('Which ghat is free for fast bath?')">Test: Least crowded ghat</button>
+        <button class="chip" onclick="runDemoText('How to go from Ghat 2 to Ghat 4?')">Test: Ghat 2 → Ghat 4</button>
+        <button class="chip" onclick="runDemoText('తెలుగు: మరుగుదొడ్లు ఎక్కడ ఉన్నాయి?')">తెలుగు Test</button>
+        <button class="chip" onclick="runDemoText('पार्किंग और घाट का रास्ता बताएं')">हिन्दी Test</button>
+        <button class="chip" onclick="runDemoText('கழிப்பறை எங்கே உள்ளது?')">தமிழ் Test</button>
+        <button class="chip" onclick="runDemoText('ଘାଟ ସମୟ କେତେବେଳେ?')">ଓଡ଼ିଆ Test</button>
+        <button class="chip" onclick="runDemoText('Where can I buy VIP darshan helicopter tickets?')">Test Unverified (Live Call)</button>
+      </div>
+    </div>
+
+    <div class="card answer-card" id="answerCard">
+      <div class="answer-header">
+        <span id="answerBadge" class="badge-verified">✔ VERIFIED OFFICIAL INFO</span>
+        <span id="latencyBadge" style="font-size:11px;color:#64748b;font-weight:700;"></span>
+      </div>
+      <div class="answer-body" id="answerBody"></div>
+      <div class="answer-actions" id="answerActions"></div>
+      <div class="meta-box" id="answerMeta"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" id="secPicTitle">3. Or Tap a Picture Button (No Reading Needed)</div>
+      <div class="pic-grid" id="picGrid"></div>
+    </div>
+
+    <button class="sos-btn" id="sosBtn" onclick="triggerSOS()">🚨 EMERGENCY / MISSING PERSON — CALL HUMAN HELPDESK</button>
+    <div class="privacy-note" id="privacyNote"></div>
+  </div>
+
+  <script>
+    let CONFIG = null;
+    let currentLang = "te";
+    let autoLangMode = true;
+    let currentLoc = new URLSearchParams(window.location.search).get("loc") || "ghat_gate_2";
+    let failedAttempts = 0;
+    let lastAnswerText = "";
+    let recognition = null;
+    let isListening = false;
+    let latestLiveUpdate = null;
+    let lastSpokenUpdateId = "";
+    const ttsAudio = new Audio();
+
+    const UI_TEXT = {
+      en: {
+        secLang: "1. Language (Auto-Detects All 5 Languages)",
+        secAsk: "2. Ask by Voice or Type",
+        secPic: "3. Or Tap a Picture Button (No Reading Needed)",
+        micIdle: "Tap mic & speak in Telugu, Hindi, Odia, Tamil, or English",
+        placeholder: "Or type a question...",
+        askBtn: "Ask",
+        sosBtn: "🚨 EMERGENCY / MISSING PERSON — LIVE HELPDESK CALL",
+        liveTitle: "📢 Live Volunteer Update",
+        hearUpdate: "🔊 Hear Update",
+        verified: "✔ VERIFIED",
+        listenAgain: "🔊 Listen Again",
+        openMap: "🗺️ Open Live Route Map",
+        sourceLbl: "Source",
+        approvedLbl: "Approved By",
+        locationLbl: "Location",
+        expiresLbl: "Expires"
+      },
+      te: {
+        secLang: "1. భాష (5 భాషలను ఆటోమేటిక్‌గా గుర్తిస్తుంది)",
+        secAsk: "2. మాట్లాడండి లేదా టైప్ చేయండి",
+        secPic: "3. లేదా బొమ్మ బటన్ నొక్కండి",
+        micIdle: "మైక్ నొక్కి తెలుగు, హిందీ, ఒడియా, తమిళం లేదా ఇంగ్లీష్‌లో మాట్లాడండి",
+        placeholder: "మీ ప్రశ్నను ఇక్కడ రాయండి...",
+        askBtn: "అడగండి",
+        sosBtn: "🚨 అత్యవసరం / తప్పిపోయిన వారు — లైవ్ హెల్ప్‌డెస్క్ కాల్",
+        liveTitle: "📢 లైవ్ వాలంటీర్ సమాచారం",
+        hearUpdate: "🔊 వినండి",
+        verified: "✔ అధికారిక సమాచారం",
+        listenAgain: "🔊 మళ్ళీ వినండి",
+        openMap: "🗺️ లైవ్ రూట్ మ్యాప్",
+        sourceLbl: "మూలం",
+        approvedLbl: "ఆమోదించిన వారు",
+        locationLbl: "స్థానం",
+        expiresLbl: "గడువు"
+      },
+      hi: {
+        secLang: "1. भाषा (सभी 5 भाषाएँ स्वतः पहचानता है)",
+        secAsk: "2. बोलकर या लिखकर पूछें",
+        secPic: "3. या नीचे दिया चित्र बटन दबाएँ",
+        micIdle: "माइक दबाएँ और तेलुगु, हिन्दी, उड़िया, तमिल या अंग्रेज़ी में बोलें",
+        placeholder: "यहाँ अपना सवाल लिखें...",
+        askBtn: "पूछें",
+        sosBtn: "🚨 आपातकालीन / गुमशुदा व्यक्ति — लाइव हेल्पडेस्क कॉल",
+        liveTitle: "📢 लाइव वॉलंटियर सूचना",
+        hearUpdate: "🔊 सुनें",
+        verified: "✔ सत्यापित जानकारी",
+        listenAgain: "🔊 फिर से सुनें",
+        openMap: "🗺️ लाइव रास्ता मैप",
+        sourceLbl: "स्रोत",
+        approvedLbl: "स्वीकृतकर्ता",
+        locationLbl: "स्थान",
+        expiresLbl: "मान्य"
+      },
+      or: {
+        secLang: "1. ଭାଷା (5ଟି ଭାଷା ଆପେ ଚିହ୍ନଟ କରେ)",
+        secAsk: "2. କହି କିମ୍ବା ଲେଖି ପଚାରନ୍ତୁ",
+        secPic: "3. କିମ୍ବା ଚିତ୍ର ବଟନ୍ ଦବାନ୍ତୁ",
+        micIdle: "ମାଇକ୍ ଦବାଇ ଓଡ଼ିଆ, ତେଲୁଗୁ, ହିନ୍ଦୀ, ତାମିଲ କିମ୍ବା ଇଂରାଜୀରେ କୁହନ୍ତୁ",
+        placeholder: "ଏଠାରେ ପ୍ରଶ୍ନ ଲେଖନ୍ତୁ...",
+        askBtn: "ପଚାରନ୍ତୁ",
+        sosBtn: "🚨 ଜରୁରୀକାଳୀନ / ନିଖୋଜ — ଲାଇଭ୍ ହେଲ୍ପଡେସ୍କ କଲ୍",
+        liveTitle: "📢 ଲାଇଭ୍ ଭଲ୍ୟୁଣ୍ଟିଅର୍ ସୂଚନା",
+        hearUpdate: "🔊 ଶୁଣନ୍ତୁ",
+        verified: "✔ ସରକାରୀ ସୂଚନା",
+        listenAgain: "🔊 ପୁଣି ଶୁଣନ୍ତୁ",
+        openMap: "🗺️ ଲାଇଭ୍ ମ୍ୟାପ୍",
+        sourceLbl: "ଉତ୍ସ",
+        approvedLbl: "ଅନୁମୋଦିତ",
+        locationLbl: "ସ୍ଥାନ",
+        expiresLbl: "ବୈଧତା"
+      },
+      ta: {
+        secLang: "1. மொழி (5 மொழிகளைத் தானாக அறியும்)",
+        secAsk: "2. பேசி அல்லது தட்டச்சு செய்து கேளுங்கள்",
+        secPic: "3. அல்லது படப் பொத்தானை அழுத்தவும்",
+        micIdle: "மைக்கை அழுத்தி தமிழ், தெலுங்கு, இந்தி, ஒடியா அல்லது ஆங்கிலத்தில் பேசுங்கள்",
+        placeholder: "உங்கள் கேள்வியை இங்கே எழுதுங்கள்...",
+        askBtn: "கேள்",
+        sosBtn: "🚨 அவசரம் / காணாமல் போனவர் — நேரடி உதவி மைய அழைப்பு",
+        liveTitle: "📢 நேரடி தன்னார்வலர் தகவல்",
+        hearUpdate: "🔊 கேளுங்கள்",
+        verified: "✔ அதிகாரப்பூர்வ தகவல்",
+        listenAgain: "🔊 மீண்டும் கேட்க",
+        openMap: "🗺️ நேரடி வழி வரைபடம்",
+        sourceLbl: "ஆதாரம்",
+        approvedLbl: "அங்கீகரித்தவர்",
+        locationLbl: "இடம்",
+        expiresLbl: "காலாவதி"
+      }
+    };
+
+    const MAP_VOICE_HINT = {
+      te: "మీరు కావాలంటే క్రింద ఉన్న మ్యాప్‌ను ఓపెన్ చేసి డైరెక్షన్స్ ఫాలో అవ్వగలరు.",
+      hi: "अगर आप चाहें, तो नीचे दिए गए मैप को खोलकर दिशा-निर्देश देख सकते हैं।",
+      or: "ଯଦି ଆପଣ ଚାହାନ୍ତି, ତଳେ ଥିବା ମ୍ୟାପ୍ ଖୋଲି ରାସ୍ତା ଅନୁସରଣ କରିପାରିବେ।",
+      ta: "நீங்கள் விரும்பினால், கீழே உள்ள வரைபடத்தைத் திறந்து வழியைப் பின்பற்றலாம்.",
+      en: "If you wish, you can open the map below and follow the directions."
+    };
+
+    const FOLLOWUP_VOICE_HINT = {
+      te: "ఇంకా ఏమైనా అడగాలి అనుకుంటున్నారా?",
+      hi: "क्या आप कुछ और पूछना चाहते हैं?",
+      or: "ଆପଣ ଆଉ କିଛି ପଚାରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
+      ta: "நீங்கள் வேறு ஏதாவது கேட்க விரும்புகிறீர்களா?",
+      en: "Do you want to ask anything else?"
+    };
+
+    const CALL_UI = {
+      te: {
+        ringing: "📞 అత్యవసర హెల్ప్‌డెస్క్ కాల్ కనెక్ట్ అవుతోంది...",
+        connected: "🟢 హెల్ప్‌డెస్క్ అధికారితో లైవ్ కాల్ కనెక్ట్ అయింది",
+        connectedSpoken: "హెల్ప్‌డెస్క్ అధికారి కాల్‌లో ఉన్నారు. దయచేసి ఇప్పుడు మాట్లాడండి.",
+        talkLive: "🎙️ మాట్లాడండి"
+      },
+      hi: {
+        ringing: "📞 हेल्पडेस्क अधिकारी से लाइव कॉल जुड़ रही है...",
+        connected: "🟢 हेल्पडेस्क अधिकारी से लाइव कॉल जुड़ गई",
+        connectedSpoken: "हेल्पडेस्क अधिकारी कॉल पर जुड़ गए हैं। कृपया अब बोलें।",
+        talkLive: "🎙️ लाइव बोलें"
+      },
+      or: {
+        ringing: "📞 ହେଲ୍ପଡେସ୍କ ଅଫିସରଙ୍କ ସହିତ ଲାଇଭ୍ କଲ୍ ଯୋଡ଼ାଯାଉଛି...",
+        connected: "🟢 ହେଲ୍ପଡେସ୍କ ଅଫିସରଙ୍କ ସହିତ କଲ୍ ସଂଯୋଗ ହୋଇଛି",
+        connectedSpoken: "ହେଲ୍ପଡେସ୍କ ଅଫିସର କଲରେ ଅଛନ୍ତି। ଦୟାକରି ଏବେ କୁହନ୍ତୁ।",
+        talkLive: "🎙️ କୁହନ୍ତୁ"
+      },
+      ta: {
+        ringing: "📞 உதவி மைய அதிகாரியுடன் நேரடி அழைப்பு இணைகிறது...",
+        connected: "🟢 உதவி மைய அதிகாரியுடன் நேரடி அழைப்பு இணைக்கப்பட்டது",
+        connectedSpoken: "உதவி மைய அதிகாரி அழைப்பில் உள்ளார். இப்போது பேசவும்.",
+        talkLive: "🎙️ நேரடியாகப் பேசுங்கள்"
+      },
+      en: {
+        ringing: "📞 CONNECTING REAL-TIME CALL TO HELPDESK...",
+        connected: "🟢 LIVE CALL CONNECTED WITH HELPDESK",
+        connectedSpoken: "Helpdesk officer is connected now. Please speak.",
+        talkLive: "🎙️ Talk Live"
+      }
+    };
+
+    const MIC_PERM_UI = {
+      te: {
+        title: "🎙️ మీ భాషలో మాట్లాడటానికి మైక్‌కు అనుమతి ఇవ్వండి",
+        sub: "మైక్ ఒక్కసారి అనుమతిస్తే మీ మాటను యాత్రావాణి వెంటనే వింటుంది.",
+        btn: "🎙️ మైక్ అనుమతించండి",
+        ready: "🟢 మైక్ సిద్ధంగా ఉంది! మైక్ నొక్కి మాట్లాడండి.",
+        denied: "🔒 మైక్ బ్లాక్ అయింది — బ్రౌజర్ పైభాగంలోని 🔒 చిహ్నం నొక్కి Microphone Allow చేయండి.",
+        httpBlocked: "📶 ఆఫ్‌లైన్ HTTP Wi-Fi లో బ్రౌజర్ మైక్ అనుమతి ఇవ్వదు — కింద బొమ్మ బటన్ నొక్కండి, టైప్ చేయండి లేదా 1800-425-2027 కు కాల్ చేయండి."
+      },
+      hi: {
+        title: "🎙️ बोलकर पूछने के लिए माइक्रोफ़ोन की अनुमति दें",
+        sub: "एक बार Allow दबाएं ताकि यात्रावाणी आपकी आवाज़ सुन सके।",
+        btn: "🎙️ माइक अनुमति दें",
+        ready: "🟢 माइक तैयार है! नीचे माइक दबाकर बोलें।",
+        denied: "🔒 माइक ब्लॉक है — ऊपर पता बार में 🔒 दबाकर Microphone Allow करें।",
+        httpBlocked: "📶 ऑफ़लाइन HTTP Wi-Fi पर ब्राउज़र माइक की अनुमति नहीं देता — नीचे चित्र बटन दबाएँ, लिखें या 1800-425-2027 पर कॉल करें।"
+      },
+      or: {
+        title: "🎙️ କହି ପଚାରିବା ପାଇଁ ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ଦିଅନ୍ତୁ",
+        sub: "ଥରେ Allow ଦବାନ୍ତୁ ଯେପରି ଯାତ୍ରାବାଣୀ ଆପଣଙ୍କ କଥା ଶୁଣିପାରିବ।",
+        btn: "🎙️ ମାଇକ୍ ଅନୁମତି ଦିଅନ୍ତୁ",
+        ready: "🟢 ମାଇକ୍ ପ୍ରସ୍ତୁତ! ମାଇକ୍ ଦବାଇ କୁହନ୍ତୁ।",
+        denied: "🔒 ମାଇକ୍ ବନ୍ଦ ଅଛି — ଉପର 🔒 ଆଇକନ୍ ଦବାଇ Microphone Allow କରନ୍ତୁ।",
+        httpBlocked: "📶 ଅଫଲାଇନ୍ HTTP Wi-Fi ରେ ବ୍ରାଉଜର୍ ମାଇକ୍ ଦିଏ ନାହିଁ — ତଳେ ଚିତ୍ର ବଟନ୍ ଦବାନ୍ତୁ କିମ୍ବା 1800-425-2027 କୁ କଲ୍ କରନ୍ତୁ।"
+      },
+      ta: {
+        title: "🎙️ உங்கள் மொழியில் பேச மைக்ரோஃபோன் அனுமதி கொடுங்கள்",
+        sub: "ஒரு முறை Allow தட்டினால் யாத்ராவாணி உங்கள் குரலைக் கேட்கும்.",
+        btn: "🎙️ மைக் அனுமதி",
+        ready: "🟢 மைக் தயார்! மைக்கை அழுத்திப் பேசுங்கள்.",
+        denied: "🔒 மைக் தடுக்கப்பட்டுள்ளது — மேல் முகவரிப் பட்டியில் 🔒 அழுத்தி Allow செய்யவும்.",
+        httpBlocked: "📶 ஆஃப்லைன் HTTP Wi-Fi-யில் உலாவி மைக் அனுமதி தராது — கீழே உள்ள படப் பொத்தானை அழுத்தவும் அல்லது 1800-425-2027 அழைக்கவும்."
+      },
+      en: {
+        title: "🎙️ Allow Microphone to Speak in Your Language",
+        sub: "Tap Allow once so YatraVaani can hear your voice right after scanning.",
+        btn: "🎙️ Allow Microphone",
+        ready: "🟢 Microphone allowed! Tap the mic button and speak.",
+        denied: "🔒 Microphone blocked — tap 🔒 in the browser address bar and set Microphone to Allow.",
+        httpBlocked: "📶 Phone browsers forbid mic permissions on plain http:// Wi-Fi. Tap a Picture Button below, type above, or call 1800-425-2027 (use HTTPS QR for live mic)."
+      }
+    };
+
+    function applyLocalizedUI() {
+      const t = UI_TEXT[currentLang] || UI_TEXT.en;
+      const mp = MIC_PERM_UI[currentLang] || MIC_PERM_UI.en;
+      document.getElementById("secLangTitle").textContent = t.secLang;
+      document.getElementById("secAskTitle").textContent = t.secAsk;
+      document.getElementById("secPicTitle").textContent = t.secPic;
+      if (!isListening) {
+        document.getElementById("micHint").textContent = window.isSecureContext ? t.micIdle : mp.httpBlocked;
+      }
+      document.getElementById("queryInput").placeholder = t.placeholder;
+      document.getElementById("btnAsk").textContent = t.askBtn;
+      document.getElementById("sosBtn").textContent = t.sosBtn;
+      document.getElementById("liveUpdateTitle").textContent = t.liveTitle;
+      document.getElementById("btnHearUpdate").textContent = t.hearUpdate;
+      const mpTitle = document.getElementById("micPermTitle");
+      const mpSub = document.getElementById("micPermSub");
+      const mpBtn = document.getElementById("btnAllowMic");
+      if (mpTitle && mpTitle.dataset.state !== "denied" && mpTitle.dataset.state !== "http") mpTitle.textContent = mp.title;
+      if (mpSub && mpSub.dataset.state !== "denied" && mpSub.dataset.state !== "http") mpSub.textContent = mp.sub;
+      if (mpBtn && (!mpTitle || mpTitle.dataset.state !== "http")) mpBtn.textContent = mp.btn;
+      if (mpTitle && mpTitle.dataset.state === "http") mpTitle.textContent = mp.httpBlocked;
+    }
+
+    async function requestMicrophoneAccess(fromUserClick = false) {
+      const card = document.getElementById("micPermCard");
+      const titleEl = document.getElementById("micPermTitle");
+      const subEl = document.getElementById("micPermSub");
+      const btnEl = document.getElementById("btnAllowMic");
+      const mp = MIC_PERM_UI[currentLang] || MIC_PERM_UI.en;
+
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (card) card.style.display = "none";
+        return false;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        if (card) card.style.display = "none";
+        document.getElementById("micHint").textContent = mp.ready;
+        return true;
+      } catch (err) {
+        if (!card) return false;
+        card.style.display = "block";
+        const name = (err && err.name) || "";
+        if ((name === "NotAllowedError" || name === "PermissionDeniedError") && fromUserClick) {
+          card.style.background = "#fef2f2";
+          card.style.borderColor = "#dc2626";
+          titleEl.style.color = "#991b1b";
+          titleEl.textContent = mp.denied;
+          titleEl.dataset.state = "denied";
+          subEl.dataset.state = "denied";
+          subEl.textContent = "Browser blocked mic. Enable Microphone in site settings (🔒) then tap Allow.";
+          if (btnEl) btnEl.style.display = "inline-block";
+        } else {
+          titleEl.dataset.state = "";
+          subEl.dataset.state = "";
+          card.style.background = "#eff6ff";
+          card.style.borderColor = "#1d4ed8";
+          titleEl.style.color = "#1e3a8a";
+          titleEl.textContent = mp.title;
+          subEl.textContent = mp.sub;
+        }
+        return false;
+      }
+    }
+
+    async function checkAndPromptMicOnOpen() {
+      const card = document.getElementById("micPermCard");
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (card) {
+          const mp = MIC_PERM_UI[currentLang] || MIC_PERM_UI.en;
+          const titleEl = document.getElementById("micPermTitle");
+          const subEl = document.getElementById("micPermSub");
+          const btnEl = document.getElementById("btnAllowMic");
+          card.style.display = "block";
+          card.style.background = "#fffbeb";
+          card.style.borderColor = "#d97706";
+          titleEl.style.color = "#92400e";
+          titleEl.textContent = mp.httpBlocked;
+          titleEl.dataset.state = "http";
+          subEl.dataset.state = "http";
+          subEl.textContent = "Picture buttons & text answers work 100% offline over this local Wi-Fi.";
+          if (btnEl) {
+            btnEl.textContent = "📞 Call 1800-425-2027";
+            btnEl.style.background = "#0f2942";
+            btnEl.onclick = () => { window.location.href = "tel:18004252027"; };
+          }
+          document.getElementById("micHint").textContent = mp.httpBlocked;
+        }
+        return;
+      }
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const status = await navigator.permissions.query({ name: "microphone" });
+          if (status.state === "granted") {
+            if (card) card.style.display = "none";
+            return;
+          }
+          if (status.state === "denied") {
+            if (card) {
+              const mp = MIC_PERM_UI[currentLang] || MIC_PERM_UI.en;
+              card.style.display = "block";
+              card.style.background = "#fef2f2";
+              card.style.borderColor = "#dc2626";
+              document.getElementById("micPermTitle").style.color = "#991b1b";
+              document.getElementById("micPermTitle").textContent = mp.denied;
+              document.getElementById("micPermTitle").dataset.state = "denied";
+              document.getElementById("micPermSub").dataset.state = "denied";
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+      if (card) card.style.display = "block";
+      await requestMicrophoneAccess(false);
+    }
+
+    let OFFLINE_KB = null;
+
+    function updateOfflineBanner(isOffline) {
+      const el = document.getElementById("offlineBanner");
+      if (el) el.style.display = isOffline ? "block" : "none";
+    }
+
+    window.addEventListener("offline", () => updateOfflineBanner(true));
+    window.addEventListener("online", () => { updateOfflineBanner(false); fetchLiveUpdates(false); });
+
+    async function init() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+      try {
+        const res = await fetch("/api/config");
+        CONFIG = await res.json();
+        localStorage.setItem("yatravaani_offline_config", JSON.stringify(CONFIG));
+        fetch("/api/offline-kb").then(r => r.json()).then(kb => {
+          OFFLINE_KB = kb;
+          localStorage.setItem("yatravaani_offline_kb", JSON.stringify(kb));
+        }).catch(() => {});
+        updateOfflineBanner(!navigator.onLine);
+      } catch (e) {
+        const cachedCfg = localStorage.getItem("yatravaani_offline_config");
+        const cachedKb = localStorage.getItem("yatravaani_offline_kb");
+        if (cachedCfg) CONFIG = JSON.parse(cachedCfg);
+        if (cachedKb) OFFLINE_KB = JSON.parse(cachedKb);
+        updateOfflineBanner(true);
+      }
+      if (!CONFIG) return;
+      if (!OFFLINE_KB) {
+        const cachedKb = localStorage.getItem("yatravaani_offline_kb");
+        if (cachedKb) OFFLINE_KB = JSON.parse(cachedKb);
+      }
+      if (!CONFIG.locations[currentLoc]) currentLoc = "ghat_gate_2";
+      document.getElementById("locSelect").value = currentLoc;
+      renderLanguages();
+      renderQuickButtons();
+      updateLocationUI();
+      updatePrivacyUI();
+      applyLocalizedUI();
+      checkAndPromptMicOnOpen();
+      await fetchLiveUpdates(true);
+      setInterval(() => fetchLiveUpdates(false), 8000);
+    }
+
+    async function fetchLiveUpdates(isInitialScan) {
+      try {
+        const res = await fetch(`/api/live-updates?loc=${encodeURIComponent(currentLoc)}`);
+        const data = await res.json();
+        const card = document.getElementById("liveAlertCard");
+        if (data.updates && data.updates.length) {
+          latestLiveUpdate = data.updates[0];
+          const msg = latestLiveUpdate.messages[currentLang] || latestLiveUpdate.messages.en;
+          document.getElementById("liveAlertText").textContent = msg;
+          document.getElementById("liveAlertMeta").textContent = `Posted by ${latestLiveUpdate.posted_by} at ${latestLiveUpdate.created_at}`;
+          card.style.display = "block";
+          if (isInitialScan && lastSpokenUpdateId !== latestLiveUpdate.id) {
+            lastSpokenUpdateId = latestLiveUpdate.id;
+            speakText(msg, CONFIG.languages[currentLang].speech_lang, currentLang);
+          }
+        } else {
+          latestLiveUpdate = null;
+          card.style.display = "none";
+        }
+      } catch (e) {}
+    }
+
+    function hearLatestUpdate() {
+      if (!latestLiveUpdate) return;
+      const msg = latestLiveUpdate.messages[currentLang] || latestLiveUpdate.messages.en;
+      lastSpokenUpdateId = latestLiveUpdate.id;
+      speakText(msg, CONFIG.languages[currentLang].speech_lang, currentLang);
+    }
+
+    function renderLanguages() {
+      const grid = document.getElementById("langGrid");
+      grid.innerHTML = "";
+      const autoBtn = document.createElement("button");
+      autoBtn.className = "lang-btn" + (autoLangMode ? " active" : "");
+      autoBtn.innerHTML = `🌐 Auto<small>5 Languages</small>`;
+      autoBtn.onclick = () => {
+        autoLangMode = true;
+        renderLanguages();
+        applyLocalizedUI();
+      };
+      grid.appendChild(autoBtn);
+
+      for (const [code, info] of Object.entries(CONFIG.languages)) {
+        const btn = document.createElement("button");
+        const isSelected = (!autoLangMode && code === currentLang) || (autoLangMode && code === currentLang);
+        btn.className = "lang-btn" + (isSelected ? " active" : "");
+        btn.innerHTML = `${info.native_label}<small>${info.name}</small>`;
+        btn.onclick = () => {
+          autoLangMode = false;
+          selectLanguage(code, true);
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderQuickButtons() {
+      const grid = document.getElementById("picGrid");
+      grid.innerHTML = "";
+      for (const b of CONFIG.quick_buttons) {
+        const btn = document.createElement("button");
+        btn.className = "pic-btn";
+        btn.innerHTML = `<span class="ico">${b.icon}</span><span class="lbl">${b.labels[currentLang]}</span>`;
+        btn.onclick = () => sendAsk(b.labels[currentLang], b.id);
+        grid.appendChild(btn);
+      }
+    }
+
+    function updateLocationUI() {
+      const locName = CONFIG.locations[currentLoc].names[currentLang];
+      document.getElementById("locDisplay").textContent = "📍 " + locName;
+    }
+
+    function updatePrivacyUI() {
+      document.getElementById("privacyNote").textContent =
+        CONFIG.languages[currentLang].privacy_notice +
+        ` | Helpline: ${CONFIG.metadata.helpline_number}`;
+    }
+
+    function selectLanguage(code, speakWelcome) {
+      currentLang = code;
+      renderLanguages();
+      renderQuickButtons();
+      updateLocationUI();
+      updatePrivacyUI();
+      applyLocalizedUI();
+      if (latestLiveUpdate) {
+        const msg = latestLiveUpdate.messages[currentLang] || latestLiveUpdate.messages.en;
+        document.getElementById("liveAlertText").textContent = msg;
+      }
+      if (speakWelcome) {
+        const locName = CONFIG.locations[currentLoc].names[currentLang];
+        const welcome = CONFIG.languages[currentLang].welcome_template.replace("{location}", locName);
+        const liveExtra = latestLiveUpdate ? " " + (latestLiveUpdate.messages[currentLang] || latestLiveUpdate.messages.en) : "";
+        speakText(welcome + liveExtra, CONFIG.languages[currentLang].speech_lang);
+      }
+    }
+
+    function changeLocation() {
+      currentLoc = document.getElementById("locSelect").value;
+      updateLocationUI();
+      fetchLiveUpdates(true);
+    }
+
+    function speakText(text, speechLang, langCode) {
+      if (!text) return;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      try {
+        ttsAudio.pause();
+      } catch (e) {}
+
+      const code = langCode || currentLang;
+      if (navigator.onLine && ["te", "hi", "ta", "en"].includes(code) && window.location.protocol.startsWith("http")) {
+        const ttsUrl = `/api/tts?lang=${encodeURIComponent(code)}&text=${encodeURIComponent(text)}`;
+        ttsAudio.onerror = () => speakWithBrowserTTS(text, speechLang);
+        ttsAudio.src = ttsUrl;
+        ttsAudio.play().catch(() => {
+          speakWithBrowserTTS(text, speechLang);
+        });
+        return;
+      }
+      speakWithBrowserTTS(text, speechLang);
+    }
+
+    function speakWithBrowserTTS(text, speechLang) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const targetLang = speechLang || CONFIG.languages[currentLang].speech_lang;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      if (voices.length) {
+        const exact = voices.find(v => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase());
+        const prefix = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(targetLang.split("-")[0].toLowerCase()));
+        if (exact) {
+          utter.voice = exact;
+        } else if (prefix) {
+          utter.voice = prefix;
+        }
+      }
+      utter.lang = targetLang;
+      utter.rate = 0.94;
+      window.speechSynthesis.speak(utter);
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+    }
+
+    function startRecognition(recLang, isFallback) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById("micHint").innerHTML =
+          "⚠ Voice mic requires <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> (or tap a Picture Button below).";
+        return;
+      }
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = recLang;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 5;
+
+      const micBtn = document.getElementById("micBtn");
+      const micHint = document.getElementById("micHint");
+      let gotResult = false;
+      let heardDuringSession = "";
+      let lastAlternatives = [];
+      let lastMicError = "";
+
+      isListening = true;
+      micBtn.classList.add("listening");
+      micHint.textContent = `🎙️ Listening (${recLang})... Speak now!`;
+
+      recognition.onsoundstart = () => {
+        micHint.textContent = `🟢 Hearing audio (${recLang})... Keep speaking`;
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        let finalTxt = "";
+        const alts = [];
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const resObj = event.results[i];
+          const t = resObj[0].transcript;
+          if (resObj.isFinal) {
+            finalTxt += t;
+            for (let k = 0; k < resObj.length; k++) {
+              const cand = (resObj[k] && resObj[k].transcript ? resObj[k].transcript : "").trim();
+              if (cand && !alts.includes(cand)) alts.push(cand);
+            }
+          } else {
+            interim += t;
+          }
+        }
+        const preview = (finalTxt || interim).trim();
+        if (preview) {
+          heardDuringSession = preview;
+          if (alts.length) lastAlternatives = alts;
+          document.getElementById("queryInput").value = preview;
+          micHint.textContent = `🗣️ Heard: "${preview}"`;
+        }
+        if (finalTxt.trim()) {
+          gotResult = true;
+          sendAsk(finalTxt.trim(), null, alts);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        const err = event && event.error ? event.error : "unknown";
+        lastMicError = err;
+
+        // In Auto mode, cycle across all 5 languages cleanly on no-speech or unsupported!
+        if ((err === "no-speech" || err === "language-not-supported") && autoLangMode) {
+          const allOrder = [
+            ["te-IN", "తెలుగు (Telugu)"],
+            ["en-IN", "English / Indian Auto"],
+            ["hi-IN", "हिन्दी (Hindi)"],
+            ["ta-IN", "தமிழ் (Tamil)"],
+            ["or-IN", "ଓଡ଼ିଆ (Odia)"]
+          ];
+          const preferred = CONFIG && CONFIG.languages && CONFIG.languages[currentLang] ? CONFIG.languages[currentLang].speech_lang : "te-IN";
+          const order = [
+            ...allOrder.filter(x => x[0] === preferred),
+            ...allOrder.filter(x => x[0] !== preferred)
+          ];
+          const idx = order.findIndex(item => item[0] === recLang);
+          if (idx >= 0 && idx + 1 < order.length) {
+            const [nextCode, nextLabel] = order[idx + 1];
+            lastMicError = "fallback";
+            isListening = false;
+            micBtn.classList.remove("listening");
+            micHint.textContent = `🎙️ Trying ${nextLabel} listener... Please speak now!`;
+            setTimeout(() => startRecognition(nextCode, true), 150);
+            return;
+          }
+        }
+        if ((err === "language-not-supported" || err === "aborted") && !isFallback && recLang !== "en-IN") {
+          lastMicError = "fallback";
+          isListening = false;
+          micBtn.classList.remove("listening");
+          micHint.textContent = `Switching voice recognizer to Indian English / Hindi fallback...`;
+          setTimeout(() => startRecognition("en-IN", true), 150);
+          return;
+        }
+
+        if (err === "not-allowed" || err === "service-not-allowed") {
+          micHint.innerHTML =
+            `🔒 Microphone blocked! Click the <strong>🔒 Site Info</strong> icon in browser address bar → <strong>Allow Microphone</strong> (or <a href="/?loc=${currentLoc}" target="_blank">open in full tab</a>).`;
+          return;
+        }
+        if (err === "audio-capture") {
+          micHint.textContent = "🎤 No microphone detected on this device. Check Windows Sound input or type/tap icons below.";
+          return;
+        }
+        if (err === "network") {
+          micHint.innerHTML =
+            "🌐 Browser speech service unreachable (common in Brave/offline or over HTTP). Use <strong>Chrome/Edge</strong> on localhost/HTTPS, or type/tap Picture Buttons.";
+          return;
+        }
+
+        failedAttempts += 1;
+        if (failedAttempts >= 2) {
+          sendAsk("[Unclear voice audio]", null);
+        } else {
+          const msg = CONFIG.languages[currentLang].repeat_prompt;
+          micHint.textContent = `${msg} (${err})`;
+          speakText(msg, CONFIG.languages[currentLang].speech_lang);
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        if (lastMicError === "fallback") return;
+        if (!gotResult && heardDuringSession && !lastMicError) {
+          gotResult = true;
+          sendAsk(heardDuringSession, null, lastAlternatives);
+        } else if (!lastMicError && !gotResult) {
+          micHint.textContent = "No speech detected — tap mic and speak closer, or tap a Picture Button.";
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micHint.textContent = "Could not start microphone: " + e.message;
+      }
+    }
+
+    function toggleMic() {
+      if (!window.isSecureContext) {
+        const mp = MIC_PERM_UI[currentLang] || MIC_PERM_UI.en;
+        document.getElementById("micHint").textContent = mp.httpBlocked;
+        speakText(mp.httpBlocked, CONFIG && CONFIG.languages && CONFIG.languages[currentLang] ? CONFIG.languages[currentLang].speech_lang : "en-IN");
+        document.getElementById("queryInput").focus();
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      // Stop any active TTS playback or lingering call mic stream so SpeechRecognition gets clean mic access
+      try { ttsAudio.pause(); } catch (e) {}
+      if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); }
+      if (pilgrimCallId) { endPilgrimCall(); }
+      const speechLang = CONFIG && CONFIG.languages && CONFIG.languages[currentLang]
+        ? CONFIG.languages[currentLang].speech_lang
+        : "te-IN";
+      startRecognition(speechLang, false);
+    }
+
+    function askText() {
+      const val = document.getElementById("queryInput").value.trim();
+      sendAsk(val, null);
+    }
+
+    function runDemoText(txt) {
+      document.getElementById("queryInput").value = txt;
+      sendAsk(txt, null);
+    }
+
+    function detectScriptLangOffline(text) {
+      if (/[\u0C00-\u0C7F]/.test(text)) return "te";
+      if (/[\u0900-\u097F]/.test(text)) return "hi";
+      if (/[\u0B00-\u0B7F]/.test(text)) return "or";
+      if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
+      return currentLang || "en";
+    }
+
+    function answerFromOfflineCache(query, quickId) {
+      updateOfflineBanner(true);
+      if (!OFFLINE_KB) {
+        const cachedKb = localStorage.getItem("yatravaani_offline_kb");
+        if (cachedKb) OFFLINE_KB = JSON.parse(cachedKb);
+      }
+      const q = (query || "").trim().toLowerCase();
+      const lang = quickId ? currentLang : detectScriptLangOffline(query);
+      const entries = (OFFLINE_KB && OFFLINE_KB.entries) || [];
+      let matched = null;
+
+      if (quickId) {
+        matched = entries.find(e => e.id === quickId) || null;
+      }
+      if (!matched && q) {
+        let bestScore = 0;
+        for (const e of entries) {
+          let score = 0;
+          for (const kw of (e.keywords || [])) {
+            const k = kw.toLowerCase();
+            if (q.includes(k)) score += Math.max(2, k.length);
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            matched = e;
+          }
+        }
+      }
+      const locInfo = (CONFIG && CONFIG.locations && CONFIG.locations[currentLoc]) || { names: { en: currentLoc } };
+      const locLabel = (locInfo.names && (locInfo.names[lang] || locInfo.names.en)) || currentLoc;
+      const fallbackUnknown = `Offline mode active (no internet). For "${query}", please call toll-free 1800-425-2027 (works without mobile data) or ask the nearest Help Point.`;
+      const answerTxt = matched
+        ? (matched.answers[lang] || matched.answers.en)
+        : fallbackUnknown;
+      const meta = (matched && matched.verified_meta) || {
+        source: "Cached Official Pushkaralu KB (Offline Mode)",
+        approved_by: "Control Room Snapshot",
+        expires_at: "Verify live when signal returns"
+      };
+
+      renderResponse({
+        status: "answered",
+        topic: (matched && matched.topic) || "Offline Cached Info",
+        detected_lang: lang,
+        latency_ms: 1,
+        answer: `📵 [Offline Cached] ${answerTxt}`,
+        location_name: locLabel,
+        verified_meta: meta,
+        map_url: ""
+      });
+    }
+
+    async function sendAsk(query, quickId, alternatives) {
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            alternatives: Array.isArray(alternatives) ? alternatives : undefined,
+            lang: currentLang,
+            location_id: currentLoc,
+            channel: "qr_web",
+            quick_id: quickId,
+            failed_attempts: failedAttempts,
+            auto_lang: !quickId
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        updateOfflineBanner(!navigator.onLine);
+        if (data.topic === "Language Support" && data.detected_lang) {
+          autoLangMode = false;
+          selectLanguage(data.detected_lang, false);
+        } else if (data.detected_lang && data.detected_lang !== currentLang) {
+          selectLanguage(data.detected_lang, false);
+        }
+        renderResponse(data);
+      } catch (e) {
+        answerFromOfflineCache(query, quickId);
+      }
+    }
+
+    function renderResponse(data) {
+      const card = document.getElementById("answerCard");
+      const badge = document.getElementById("answerBadge");
+      const latency = document.getElementById("latencyBadge");
+      const body = document.getElementById("answerBody");
+      const actions = document.getElementById("answerActions");
+      const meta = document.getElementById("answerMeta");
+
+      card.style.display = "block";
+      card.classList.remove("handover", "alert-mode");
+      latency.textContent = `${data.latency_ms || 1} ms`;
+      lastAnswerText = data.answer;
+
+      if (data.status === "repeat") {
+        failedAttempts += 1;
+        badge.className = "badge-handover";
+        badge.textContent = "⚠ PLEASE REPEAT";
+        body.textContent = data.answer;
+        actions.innerHTML = "";
+        meta.textContent = "Try speaking clearly or tap a Picture Button below.";
+        speakText(data.answer, CONFIG.languages[currentLang].speech_lang);
+        return;
+      }
+
+      failedAttempts = 0;
+
+      if (data.status === "handover") {
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+        const cui = CALL_UI[currentLang] || CALL_UI.en;
+        const isHigh = data.ticket && data.ticket.priority === "HIGH";
+        card.classList.add("handover");
+        badge.className = "badge-handover";
+        badge.textContent = `${isHigh ? "🚨 EMERGENCY" : "📞"} LIVE HELPDESK CALL (${data.ticket.id})`;
+        body.textContent = data.answer;
+        actions.innerHTML = `
+          <button class="btn-sm btn-speak" onclick="speakText(lastAnswerText)">🔊 Listen Again</button>
+          <a class="btn-sm btn-map" href="tel:${CONFIG.metadata.helpline_number}">📞 Dial ${CONFIG.metadata.helpline_number}</a>
+          <a class="btn-sm btn-map" href="/dashboard" target="_blank">🖥️ Helpdesk Screen</a>
+        `;
+        meta.innerHTML = `
+          <div id="liveCallBox" style="background:#fff;border:2px solid #dc2626;border-radius:10px;padding:10px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong id="callStateLabel" style="color:#b91c1c;font-size:13px;">${cui.ringing}</strong>
+              <button onclick="endPilgrimCall()" style="background:#dc2626;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">End Call</button>
+            </div>
+            <div id="callFeed" style="font-size:12px;color:#334155;margin:6px 0;max-height:90px;overflow-y:auto;"></div>
+            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+              <button id="btnTalkLive" onclick="speakPilgrimLive()" style="background:#16a34a;color:#fff;border:none;padding:7px 11px;border-radius:6px;font-size:12px;font-weight:800;cursor:pointer;">${cui.talkLive}</button>
+              <input id="callReplyInput" placeholder="Speak/type live to officer..." style="flex:1;min-width:120px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;" onkeydown="if(event.key==='Enter') sendCallMsg()" />
+              <button onclick="sendCallMsg()" style="background:#0f4c81;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">Send</button>
+            </div>
+            <audio id="remoteCallAudio" autoplay playsinline></audio>
+          </div>
+          <strong>Reason:</strong> ${data.ticket.reason}<br><strong>Shared Context:</strong> ${data.ticket.location_name} • ${data.ticket.language_name}
+        `;
+        speakText(data.answer, CONFIG.languages[currentLang].speech_lang);
+        setTimeout(() => startHelpdeskCall(data.ticket.id), 250);
+        return;
+      }
+
+      const t = UI_TEXT[currentLang] || UI_TEXT.en;
+      if (data.alert_active) {
+        card.classList.add("alert-mode");
+        badge.className = "badge-handover";
+        badge.textContent = "⚠ LIVE CONTROL ROOM ALERT";
+      } else {
+        badge.className = "badge-verified";
+        badge.textContent = `${t.verified} • ${data.icon} ${data.topic}`;
+      }
+
+      const shouldAddMapHint = Boolean(data.map_url && data.entry_id !== "conversational");
+      const shouldAskMore = data.topic !== "Goodbye";
+      const followupLine = shouldAskMore ? (FOLLOWUP_VOICE_HINT[currentLang] || FOLLOWUP_VOICE_HINT.en) : "";
+      let spokenText = shouldAddMapHint
+        ? `${data.answer} ${MAP_VOICE_HINT[currentLang] || MAP_VOICE_HINT.en}`
+        : data.answer;
+      if (followupLine) spokenText = `${spokenText} ${followupLine}`;
+      lastAnswerText = spokenText;
+
+      function renderAnswerWithFollowup(ansTxt) {
+        body.textContent = ansTxt;
+        if (followupLine) {
+          const fq = document.createElement("div");
+          fq.style.cssText = "margin-top:8px;font-size:14px;color:#1d4ed8;font-weight:700;";
+          fq.textContent = "💬 " + followupLine;
+          body.appendChild(fq);
+        }
+      }
+
+      actions.innerHTML = `
+        <button class="btn-sm btn-speak" onclick="speakText(lastAnswerText)">${t.listenAgain}</button>
+        ${data.map_url ? `<a class="btn-sm btn-map" href="${data.map_url}" target="_blank" style="box-shadow: 0 2px 8px rgba(15, 118, 110, 0.35); font-weight: 800;">${t.openMap}</a>` : ""}
+      `;
+      meta.innerHTML = `
+        <strong>${t.sourceLbl}:</strong> ${data.verified_meta.source}<br>
+        <strong>${t.approvedLbl}:</strong> ${data.verified_meta.approver}<br>
+        <strong>${t.locationLbl}:</strong> ${data.verified_meta.location_name} • <strong>${t.expiresLbl}:</strong> ${data.verified_meta.expires_at.slice(0, 10)}
+      `;
+
+      const seq = (window._yatraAnswerSeq = (window._yatraAnswerSeq || 0) + 1);
+      if (data.wait_check_prompt) {
+        body.textContent = `⏳ ${data.wait_check_prompt}`;
+        speakText(data.wait_check_prompt, CONFIG.languages[currentLang].speech_lang);
+        setTimeout(() => {
+          if (window._yatraAnswerSeq !== seq) return;
+          renderAnswerWithFollowup(data.answer);
+          speakText(spokenText, CONFIG.languages[currentLang].speech_lang);
+        }, 2500);
+      } else {
+        renderAnswerWithFollowup(data.answer);
+        speakText(spokenText, CONFIG.languages[currentLang].speech_lang);
+      }
+    }
+
+    async function triggerSOS() {
+      const res = await fetch("/api/handover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lang: currentLang,
+          location_id: currentLoc,
+          channel: "qr_web",
+          query: "EMERGENCY SOS BUTTON PRESSED",
+          reason: "Pilgrim Pressed Emergency Button (Bypassed AI)",
+          priority: "HIGH"
+        })
+      });
+      const data = await res.json();
+      renderResponse({ status: "handover", ticket: data.ticket, answer: data.answer, latency_ms: 2.0 });
+    }
+
+    let pilgrimCallId = "";
+    let pilgrimPollTimer = null;
+    let pilgrimRingTimer = null;
+    let pilgrimPeer = null;
+    let pilgrimStream = null;
+    let pilgrimSeenMsgIds = new Set();
+    let pilgrimAppliedAnswer = false;
+    let pilgrimConnectedAnnounced = false;
+    let pilgrimCandCount = 0;
+
+    function playCallBeep(freq, durMs) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, durMs);
+      } catch (e) {}
+    }
+
+    function speakPilgrimLive() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        const inp = document.getElementById("callReplyInput");
+        if (inp) inp.focus();
+        return;
+      }
+      const btn = document.getElementById("btnTalkLive");
+      const r = new SR();
+      r.lang = CONFIG.languages[currentLang].speech_lang;
+      if (btn) btn.textContent = "🎙️ Listening...";
+      r.onresult = ev => {
+        const spoken = ev.results[0][0].transcript;
+        const inp = document.getElementById("callReplyInput");
+        if (inp) inp.value = spoken;
+        sendCallMsg();
+      };
+      r.onend = () => {
+        const cui = CALL_UI[currentLang] || CALL_UI.en;
+        if (btn) btn.textContent = cui.talkLive;
+      };
+      r.onerror = () => {
+        const cui = CALL_UI[currentLang] || CALL_UI.en;
+        if (btn) btn.textContent = cui.talkLive;
+      };
+      try { r.start(); } catch (e) {}
+    }
+
+    async function startHelpdeskCall(ticketId) {
+      cleanupPilgrimCall();
+      pilgrimCallId = ticketId;
+      pilgrimSeenMsgIds = new Set();
+      pilgrimAppliedAnswer = false;
+      pilgrimConnectedAnnounced = false;
+      pilgrimCandCount = 0;
+      playCallBeep(440, 220);
+      pilgrimRingTimer = setInterval(() => {
+        if (!pilgrimConnectedAnnounced) playCallBeep(440, 220);
+      }, 2400);
+
+      // Start WebRTC caller peer (audio if mic allowed; voice-bridge works either way)
+      try {
+        if (window.RTCPeerConnection) {
+          pilgrimPeer = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+          pilgrimPeer.ontrack = ev => {
+            const audioEl = document.getElementById("remoteCallAudio");
+            if (audioEl && ev.streams[0]) audioEl.srcObject = ev.streams[0];
+          };
+          pilgrimPeer.onicecandidate = ev => {
+            if (ev.candidate && pilgrimCallId) {
+              fetch("/api/call/signal", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ticket_id: pilgrimCallId, action: "candidate", role: "caller", candidate: ev.candidate })
+              });
+            }
+          };
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            try {
+              pilgrimStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              pilgrimStream.getTracks().forEach(t => pilgrimPeer.addTrack(t, pilgrimStream));
+            } catch (e) {}
+          }
+          const offer = await pilgrimPeer.createOffer({ offerToReceiveAudio: true });
+          await pilgrimPeer.setLocalDescription(offer);
+          await fetch("/api/call/signal", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ticket_id: pilgrimCallId, action: "offer", sdp: pilgrimPeer.localDescription })
+          });
+        }
+      } catch (e) {}
+
+      pilgrimPollTimer = setInterval(pollPilgrimCall, 1000);
+    }
+
+    async function pollPilgrimCall() {
+      if (!pilgrimCallId) return;
+      try {
+        const res = await fetch(`/api/call/state?ticket_id=${encodeURIComponent(pilgrimCallId)}`);
+        const data = await res.json();
+        const call = data.call;
+        if (!call) return;
+
+        const lbl = document.getElementById("callStateLabel");
+        const box = document.getElementById("liveCallBox");
+        const cui = CALL_UI[currentLang] || CALL_UI.en;
+        if (call.status === "connected" && lbl && box) {
+          box.style.borderColor = "#16a34a";
+          box.style.background = "#f0fdf4";
+          lbl.style.color = "#166534";
+          lbl.textContent = cui.connected;
+          if (!pilgrimConnectedAnnounced) {
+            pilgrimConnectedAnnounced = true;
+            if (pilgrimRingTimer) { clearInterval(pilgrimRingTimer); pilgrimRingTimer = null; }
+            playCallBeep(880, 180);
+            speakText(cui.connectedSpoken, CONFIG.languages[currentLang].speech_lang);
+          }
+        } else if (call.status === "ended" && lbl && box) {
+          box.style.borderColor = "#64748b";
+          box.style.background = "#f8fafc";
+          lbl.style.color = "#475569";
+          lbl.textContent = "📵 Call Ended by Helpdesk";
+          cleanupPilgrimCall();
+          return;
+        }
+
+        if (pilgrimPeer && call.answer && !pilgrimAppliedAnswer) {
+          pilgrimAppliedAnswer = true;
+          try { await pilgrimPeer.setRemoteDescription(call.answer); } catch (e) {}
+        }
+        if (pilgrimPeer && call.callee_candidates && call.callee_candidates.length > pilgrimCandCount) {
+          for (let i = pilgrimCandCount; i < call.callee_candidates.length; i++) {
+            try { await pilgrimPeer.addIceCandidate(call.callee_candidates[i]); } catch (e) {}
+          }
+          pilgrimCandCount = call.callee_candidates.length;
+        }
+
+        const feed = document.getElementById("callFeed");
+        if (feed && call.live_messages && call.live_messages.length) {
+          feed.innerHTML = call.live_messages.map(m =>
+            `<div><strong>${m.sender === 'operator' ? '🛡️ Officer' : '🙏 You'} (${m.time}):</strong> ${m.text}</div>`
+          ).join("");
+          feed.scrollTop = feed.scrollHeight;
+          call.live_messages.forEach(m => {
+            if (!pilgrimSeenMsgIds.has(m.id)) {
+              pilgrimSeenMsgIds.add(m.id);
+              if (m.sender === "operator") {
+                speakText(m.text, CONFIG.languages[currentLang].speech_lang);
+              }
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function sendCallMsg() {
+      const inp = document.getElementById("callReplyInput");
+      if (!inp || !pilgrimCallId) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      await fetch("/api/call/signal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket_id: pilgrimCallId, action: "say", sender: "pilgrim", text })
+      });
+      pollPilgrimCall();
+    }
+
+    function cleanupPilgrimCall() {
+      if (pilgrimPollTimer) { clearInterval(pilgrimPollTimer); pilgrimPollTimer = null; }
+      if (pilgrimRingTimer) { clearInterval(pilgrimRingTimer); pilgrimRingTimer = null; }
+      if (pilgrimPeer) { try { pilgrimPeer.close(); } catch (e) {} pilgrimPeer = null; }
+      if (pilgrimStream) { pilgrimStream.getTracks().forEach(t => t.stop()); pilgrimStream = null; }
+      pilgrimCallId = "";
+      pilgrimConnectedAnnounced = false;
+    }
+
+    async function endPilgrimCall() {
+      if (!pilgrimCallId) return;
+      const tid = pilgrimCallId;
+      cleanupPilgrimCall();
+      await fetch("/api/call/signal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket_id: tid, action: "end" })
+      });
+      const lbl = document.getElementById("callStateLabel");
+      if (lbl) lbl.textContent = "📵 Call Ended";
+    }
+
+    init();
+  </script>
+</body>
+</html>

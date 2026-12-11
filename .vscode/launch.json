@@ -1,0 +1,50 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "🚀 Run YatraVaani (FastAPI + Demo UI)",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "C:\\Users\\Gangadhar\\.platformio\\penv\\Scripts\\python.exe",
+            "program": "${workspaceFolder}\\backend\\fastapi_app.py",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "preLaunchTask": "Stop Old Port 8000 Server",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "YatraVaani FastAPI \\+ WebSocket IVR running at (http://localhost:[0-9]+)",
+                "uriFormat": "%s/demo"
+            }
+        },
+        {
+            "name": "🧪 Run Verification Tests",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "C:\\Users\\Gangadhar\\.platformio\\penv\\Scripts\\python.exe",
+            "program": "${workspaceFolder}\\scripts\\verify_system.py",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "📊 Generate Hackathon PPTX Deck",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "C:\\Users\\Gangadhar\\.platformio\\penv\\Scripts\\python.exe",
+            "program": "${workspaceFolder}\\scripts\\generate_deck.py",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}

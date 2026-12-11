@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YatraVaani — Live Real-Time Godavari Ghat Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: "Segoe UI", system-ui, sans-serif; background: #0f172a; color: #fff; }
+    .topbar {
+      background: #0f2942;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid #f59e0b;
+    }
+    .topbar h1 { font-size: 16px; font-weight: 800; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: #1d4ed8; color: #fff; border: none; padding: 6px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .btn.gps { background: #059669; }
+    .btn.nav { background: rgba(255,255,255,0.14); }
+    #map { width: 100%; height: calc(100vh - 102px); background: #1e293b; }
+    .legend {
+      height: 46px;
+      background: #162e49;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+    .route-pill { background: #fff7ed; color: #9a3412; padding: 3px 10px; border-radius: 12px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>🗺️ YatraVaani — Live Real-Time Godavari Ghat Crowd &amp; Route Map</h1>
+    <div class="controls">
+      <button class="btn gps" onclick="trackMyGPS()">📍 Track My Live GPS</button>
+      <a class="btn nav" href="/?loc=ghat_gate_2">QR Voice App</a>
+      <a class="btn nav" href="/dashboard">Control Room</a>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div>
+      <span class="dot" style="background:#16a34a;"></span>Low Crowd (Fast Bath) &nbsp;
+      <span class="dot" style="background:#d97706;"></span>Moderate &nbsp;
+      <span class="dot" style="background:#dc2626;"></span>Heavy / Closed &nbsp;
+      <span class="dot" style="background:#2563eb;"></span>Your Location / Transit Hub
+    </div>
+    <div class="route-pill" id="routeSummary">Click any Ghat pin on the map to draw walking route</div>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const qs = new URLSearchParams(window.location.search);
+    const origLat = parseFloat(qs.get("olat") || "17.0005");
+    const origLon = parseFloat(qs.get("olon") || "81.7720");
+    const destLat = qs.get("dlat") ? parseFloat(qs.get("dlat")) : null;
+    const destLon = qs.get("dlon") ? parseFloat(qs.get("dlon")) : null;
+    const routeTitle = qs.get("label") || "";
+
+    let map = null;
+    let ghatLayer = null;
+    let routeLayer = null;
+    let userMarker = null;
+    let currentOrigin = [origLat, origLon];
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("map").innerHTML =
+          "<div style='padding:30px;text-align:center;'><h3>OpenStreetMap tiles require internet connection.</h3><p style='margin-top:8px;color:#cbd5e1;'>Check your internet connection and refresh to view the live Leaflet map.</p></div>";
+        return;
+      }
+
+      map = L.map("map").setView([16.9965, 81.7765], 14);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+
+      ghatLayer = L.layerGroup().addTo(map);
+      routeLayer = L.layerGroup().addTo(map);
+
+      // Fixed transit hubs
+      const hubs = [
+        { name: "Rajahmundry Railway Station (East Gate)", coords: [16.9852, 81.7850] },
+        { name: "Central Bus Stand (Bay 1)", coords: [16.9980, 81.7835] }
+      ];
+      hubs.forEach(h => {
+        L.circleMarker(h.coords, { radius: 8, color: "#1d4ed8", fillColor: "#3b82f6", fillOpacity: 0.9, weight: 2 })
+          .addTo(map)
+          .bindPopup(`<strong>🚉 ${h.name}</strong><br>Free Electric Pilgrim Shuttles every 10 min.`);
+      });
+
+      userMarker = L.circleMarker(currentOrigin, {
+        radius: 10, color: "#ffffff", fillColor: "#2563eb", fillOpacity: 1, weight: 3
+      }).addTo(map).bindPopup("📍 <strong>Your Current Location / QR Gate</strong>").openPopup();
+
+      refreshLiveGhats();
+      setInterval(refreshLiveGhats, 3000);
+
+      if (destLat !== null && destLon !== null) {
+        drawRoute(currentOrigin[0], currentOrigin[1], destLat, destLon, routeTitle || "Recommended Route");
+      }
+    }
+
+    function crowdColor(g) {
+      if (!g.open || g.crowd_level === "Heavy" || g.crowd_level === "Closed") return "#dc2626";
+      if (g.crowd_level === "Moderate") return "#d97706";
+      return "#16a34a";
+    }
+
+    async function refreshLiveGhats() {
+      try {
+        const res = await fetch("/api/analytics");
+        const data = await res.json();
+        if (!ghatLayer || !data.ghats) return;
+        ghatLayer.clearLayers();
+
+        data.ghats.forEach(g => {
+          const col = crowdColor(g);
+          const status = g.open ? `${g.crowd_level} (~${g.wait_mins} min wait)` : "CLOSED";
+          const marker = L.circleMarker([g.lat, g.lon], {
+            radius: 11, color: "#ffffff", fillColor: col, fillOpacity: 0.92, weight: 2
+          }).addTo(ghatLayer);
+
+          marker.bindPopup(`
+            <div style="min-width:190px;">
+              <strong>${g.names.en}</strong><br>
+              <span>Crowd: <strong style="color:${col}">${status}</strong></span><br>
+              <button onclick="drawRoute(${currentOrigin[0]}, ${currentOrigin[1]}, ${g.lat}, ${g.lon}, '${g.names.en.replace(/'/g, "")}')"
+                style="margin-top:6px;background:#1565c0;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:700;">
+                🧭 Draw Route Here
+              </button>
+            </div>
+          `);
+        });
+      } catch (e) {}
+    }
+
+    async function drawRoute(lat1, lon1, lat2, lon2, label) {
+      if (!routeLayer) return;
+      routeLayer.clearLayers();
+      document.getElementById("routeSummary").textContent = `Calculating live route to ${label}...`;
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/foot/${lon1},${lat1};${lon2},${lat2}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.routes && data.routes.length) {
+          const r = data.routes[0];
+          const coords = r.geometry.coordinates.map(c => [c[1], c[0]]);
+          const poly = L.polyline(coords, { color: "#2563eb", weight: 5, opacity: 0.88 }).addTo(routeLayer);
+          map.fitBounds(poly.getBounds(), { padding: [45, 45] });
+          const distM = Math.round(r.distance);
+          const mins = Math.max(1, Math.round(r.duration / 60));
+          document.getElementById("routeSummary").textContent = `🧭 Route to ${label}: ${distM} m (~${mins} min walk via OSRM)`;
+          return;
+        }
+      } catch (e) {}
+
+      // Straight-line fallback if OSRM unavailable
+      const poly = L.polyline([[lat1, lon1], [lat2, lon2]], { color: "#2563eb", weight: 4, dashArray: "8, 8" }).addTo(routeLayer);
+      map.fitBounds(poly.getBounds(), { padding: [45, 45] });
+      document.getElementById("routeSummary").textContent = `🧭 Direct route shown to ${label}`;
+    }
+
+    function trackMyGPS() {
+      if (!navigator.geolocation) {
+        alert("GPS geolocation is not supported in this browser.");
+        return;
+      }
+      document.getElementById("routeSummary").textContent = "📡 Waiting for live GPS signal...";
+      navigator.geolocation.watchPosition(
+        pos => {
+          currentOrigin = [pos.coords.latitude, pos.coords.longitude];
+          if (userMarker && map) {
+            userMarker.setLatLng(currentOrigin).bindPopup("📍 <strong>Your Live GPS Position</strong>").openPopup();
+            map.setView(currentOrigin, 15);
+          }
+          document.getElementById("routeSummary").textContent =
+            `📍 Live GPS locked (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}) — tap any Ghat pin for route`;
+        },
+        err => {
+          document.getElementById("routeSummary").textContent = "⚠ GPS unavailable (" + err.message + "). Using QR gate location.";
+        },
+        { enableHighAccuracy: true, maximumAge: 5000 }
+      );
+    }
+
+    initMap();
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start YatraVaani Full Demo (run_demo.bat)",
+            "type": "shell",
+            "command": "${workspaceFolder}\\run_demo.bat",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": ["/c"]
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Stop Old Port 8000 Server",
+            "type": "shell",
+            "command": "(for /f \"tokens=5\" %a in ('netstat -ano ^| findstr :8000 ^| findstr LISTENING') do taskkill /PID %a /F >nul 2>nul) & taskkill /IM cloudflared.exe /F >nul 2>nul & exit /b 0",
+            "options": {
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": ["/c"]
+                }
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Verify YatraVaani System",
+            "type": "shell",
+            "command": "\"C:\\Users\\Gangadhar\\.platformio\\penv\\Scripts\\python.exe\" \"${workspaceFolder}\\scripts\\verify_system.py\"",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "test",
+            "problemMatcher": []
+        }
+    ]
+}
